@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/nouri_wave.png">
+<title>بيت السلامة 360 — المسار الثالث (إثراء)</title>
+<link rel="stylesheet" href="css/nouri.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<style>
+:root{--accent:#c6a8ff;--path:#8a5cd6}
+body{background:linear-gradient(180deg,#2a1748,#0a1a33 70%)}
+#pano{position:relative;height:64vh;min-height:380px;border-radius:24px;overflow:hidden;touch-action:none;cursor:grab;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+#pano canvas{display:block;width:100%;height:100%}
+.hs{position:absolute;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,var(--path) 31% 60%,rgba(138,92,214,.25) 61%);border:3px solid #fff;color:#fff;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 0 rgba(198,168,255,.8);animation:pulse 1.8s infinite}
+.hs.seen{background:radial-gradient(circle,#fff 0 30%,#1fb27a 31% 60%,rgba(31,178,122,.25) 61%);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(198,168,255,.8)}100%{box-shadow:0 0 0 22px rgba(198,168,255,0)}}
+#count{position:absolute;top:10px;right:10px;background:rgba(10,26,51,.85);color:#fff;border-radius:99px;padding:6px 14px;font-weight:800}
+#gyro{position:absolute;top:10px;left:10px}
+#mission{background:#fff;border-radius:18px;padding:10px 14px;font-weight:700;display:flex;gap:10px;align-items:center;margin-bottom:10px}
+#mission img{width:54px;flex:none}
+#two{width:100%;max-width:600px;display:block;margin:0 auto}
+#two .w{cursor:pointer}
+.flow{stroke-dasharray:4 14;animation:flow .9s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-36}}
+.tbl{width:100%;border-collapse:collapse;font-size:16px}
+.tbl td,.tbl th{border-bottom:1px solid #eee;padding:8px;text-align:right}
+</style>
+</head>
+<body>
+<div class="top"><img src="img/nouri_magnify.png" alt=""><div class="t">بيت السلامة 360</div><span class="pill" style="background:#8a5cd6;color:#fff">المسار الثالث · إثراء</span></div>
+<div class="wrap">
+  <div class="hero" style="min-height:210px"><img src="img/scene_path3.jpg" alt="نوري مفتش سلامة في مجلس بحريني"><div class="in">
+    <h1>بيت السلامة 360</h1><p>أنت اليوم «مفتش كهرباء» مع نوري في بيت بحريني. دُر حولك 360 درجة، واكتشف ست نقاط مضيئة، ثم حلّ «تحدّي المهندس»: أضئ مصباحين ببطارية واحدة!</p></div></div>
+  <div class="card" style="padding:14px 18px">
+    <b>ما سأتعلمه هنا (محتوى إثرائي جديد):</b>
+    <table class="tbl"><tr><th>الرمز</th><th>المحتوى الإثرائي</th><th>من الكتاب</th></tr>
+      <tr><td>إ1</td><td>أضيء مصباحين ببطارية واحدة بأكثر من طريقة</td><td>أستكشف أكثر ص119</td></tr>
+      <tr><td>إ2</td><td>أفسّر لماذا يتشابه ضوء البرق وضوء المصباح</td><td>أنظر وأتساءل ص118</td></tr>
+      <tr><td>إ3</td><td>أتّبع قواعد السلامة مع الكهرباء في البيت</td><td>العلوم والصحة ص125</td></tr></table>
+  </div>
+  <div id="mission"><img src="img/nouri_magnify.png" alt=""><div id="mtext"><b>المهمة 1:</b> اسحب الصورة بإصبعك لتدور في المجلس، والمس النقاط المضيئة الست.</div></div>
+  <div id="pano"><span id="count">اكتشفت 0 من 6</span><button class="btn ghost" id="gyro" type="button" hidden>📱 حرّك الجوال</button></div>
+  <div class="card" id="panel" hidden></div>
+  <div class="card teacher"><b>دور المعلم (حل المشكلات):</b> يقدّم المشكلة الحقيقية: «بعد العاصفة نريد أن نتأكد أن بيت نوري آمن، ونضيء غرفتين ببطارية واحدة». يتابع اكتشاف النقاط، ويطرح أسئلة سابرة: «لماذا هذا خطر؟ ما الدليل؟»، ويطلب من التلاميذ مقارنة طرائقهم في إضاءة المصباحين وعرضها على زملائهم.</div>
+</div>
+<div class="overlay" id="ov"><div class="card pop" id="ovc" style="text-align:right"></div></div>
+<script src="js/data.js"></script>
+<script src="js/nouri.js"></script>
+<script type="module">
+import * as THREE from 'three';
+const N = window.NOURI, $ = s => document.querySelector(s);
+const box = $('#pano');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(box.clientWidth, box.clientHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+box.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, box.clientWidth / box.clientHeight, 0.1, 100);
+const geo = new THREE.SphereGeometry(10, 64, 40); geo.scale(-1, 1, 1);
+const tex = new THREE.TextureLoader().load('img/pano_house.jpg'); tex.colorSpace = THREE.SRGBColorSpace;
+scene.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex })));
+/* النقاط المضيئة: (u,v) موقعها في الصورة البانورامية */
+const H = [
+  { u: .71, v: .45, ic: '⚡', t: 'نافذة العاصفة: البرق والمصباح', sk: 'إ2', img: 'scene_cover.jpg',
+    d: 'انظر من النافذة: في العاصفة يلمع البرق. البرق كهرباء ساكنة: تتجمّع الشحنات في الغيوم ثم تنتقل فجأة فتصنع ضوءًا قويًا (ص120). وضوء المصباح يصنعه التيار الكهربائي حين يسري في السلك (ص122). كلاهما ضوء تصنعه الكهرباء!',
+    q: { q: 'بِمَ يتشابه البرق وضوء المصباح؟', o: ['كلاهما من الكهرباء', 'كلاهما من الماء'], a: 0 } },
+  { u: .83, v: .63, ic: '💧', t: 'الإبريق بجانب الماء', sk: 'إ3', img: 'i_toaster.png',
+    d: 'الإبريق الكهربائي قريب من الماء! الأجهزة الكهربائية خطر إذا لم نستعملها بشكل صحيح (ص125). القاعدة: لا نستعمل الأجهزة الكهربائية بيد مبللة، ونبعدها عن الماء.',
+    q: { q: 'ماذا نفعل قبل أن نلمس الإبريق الكهربائي؟', o: ['نجفّف أيدينا', 'نبلّل أيدينا'], a: 0 } },
+  { u: .905, v: .57, ic: '🔌', t: 'المقبس الكهربائي', sk: 'إ3', img: 'i_key.png',
+    d: 'المقبس فيه كهرباء قوية جدًا وخطيرة. لا نُدخل فيه مفتاحًا أو مسمارًا أو أي شيء معدني؛ لأن المعدن يسمح للكهرباء بالمرور إلى أجسامنا.',
+    q: { q: 'هل نُدخل مفتاحًا معدنيًا في المقبس؟', o: ['لا، أبدًا', 'نعم، لنجرّب'], a: 0 } },
+  { u: .6, v: .55, ic: '💡', t: 'مصباح الطاولة', sk: 'إ1', img: 'i_bulb.png',
+    d: 'في الكتاب (أستكشف أكثر ص119) سؤال: كيف أضيء مصباحين ببطارية واحدة؟ هل هناك أكثر من طريقة؟ ستحلّ هذا التحدي بعد أن تكتشف النقاط كلها.',
+    q: { q: 'هل يمكن أن نضيء مصباحين ببطارية واحدة؟', o: ['نعم، إذا كانت طريق الكهرباء كاملة', 'لا، مستحيل'], a: 0 } },
+  { u: .495, v: .19, ic: '🔆', t: 'ضوء السقف', sk: 'إ1', img: 'i_bulb.png',
+    d: 'ضوء السقف جزء من دائرة كهربائية في جدران البيت، ونتحكّم فيه بالمفتاح على الجدار. هذه إجابة سؤال الكتاب: أين أجد الدوائر الكهربائية في بيتي؟ (ص123)',
+    q: { q: 'ما الذي نتحكّم به في إضاءة ضوء السقف؟', o: ['المفتاح على الجدار', 'النافذة'], a: 0 } },
+  { u: .395, v: .6, ic: '🌀', t: 'سلك المروحة', sk: 'إ3', img: 'i_fan.png',
+    d: 'تخيّل أن غطاء سلك المروحة البلاستيكي تمزّق وظهر النحاس. البلاستيك يحمينا، والنحاس المكشوف خطر! إذا رأيت سلكًا تالفًا: لا تلمسه، وأخبر شخصًا كبيرًا فورًا.',
+    q: { q: 'رأيت سلكًا تالفًا مكشوفًا. ماذا تفعل؟', o: ['أُخبر شخصًا كبيرًا', 'ألمسه'], a: 0 } }
+];
+const dir = (u, v) => { const p = u * Math.PI * 2, t = v * Math.PI; return new THREE.Vector3(Math.cos(p) * Math.sin(t), Math.cos(t), Math.sin(p) * Math.sin(t)).multiplyScalar(9); };
+const seen = new Set();
+H.forEach((h, k) => {
+  h.pos = dir(h.u, h.v);
+  const b = document.createElement('button'); b.className = 'hs'; b.type = 'button'; b.textContent = h.ic; b.setAttribute('aria-label', h.t);
+  b.onclick = () => openSpot(k); box.appendChild(b); h.el = b;
+});
+let lon = H[0].u * 360 - 180 + 90, lat = 0, drag = null;
+/* نبدأ موجّهين نحو التلفاز والمجلس */
+lon = 0.45 * 360;
+box.addEventListener('pointerdown', e => { if (e.target.closest('.hs,button')) return; drag = [e.clientX, e.clientY, lon, lat]; box.setPointerCapture(e.pointerId); });
+box.addEventListener('pointermove', e => { if (!drag) return; lon = drag[2] - (e.clientX - drag[0]) * 0.18; lat = Math.max(-60, Math.min(60, drag[3] + (e.clientY - drag[1]) * 0.18)); });
+box.addEventListener('pointerup', () => drag = null);
+let gyro = null;
+if (window.DeviceOrientationEvent) { const g = $('#gyro'); g.hidden = false; g.onclick = async () => {
+  try { if (DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch (e) { }
+  addEventListener('deviceorientation', e => { if (e.alpha == null) return; gyro = e; }); g.textContent = '📱 الجوال يحرّك المشهد'; }; }
+const v = new THREE.Vector3();
+function frame() {
+  if (gyro) { lon = -gyro.alpha + 180; lat = Math.max(-60, Math.min(60, gyro.beta - 90)); }
+  const phi = THREE.MathUtils.degToRad(90 - lat), th = THREE.MathUtils.degToRad(lon);
+  camera.lookAt(Math.cos(th) * Math.sin(phi), Math.cos(phi), Math.sin(th) * Math.sin(phi));
+  renderer.render(scene, camera);
+  const w = box.clientWidth, h = box.clientHeight;
+  H.forEach(hs => {
+    v.copy(hs.pos).project(camera);
+    const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
+    hs.el.style.display = vis ? 'flex' : 'none';
+    if (vis) { hs.el.style.left = ((v.x + 1) / 2 * w) + 'px'; hs.el.style.top = ((1 - v.y) / 2 * h) + 'px'; }
+  });
+  requestAnimationFrame(frame);
+}
+frame();
+addEventListener('resize', () => { renderer.setSize(box.clientWidth, box.clientHeight); camera.aspect = box.clientWidth / box.clientHeight; camera.updateProjectionMatrix(); });
+window._lookAt = u => { lon = u * 360; };
+
+function openSpot(k) {
+  const h = H[k]; N.sfx.tap(); N.speak(h.t + '. ' + h.d);
+  $('#ovc').innerHTML = `<div class="row" style="justify-content:space-between"><span class="tag">${h.sk}</span><button class="btn ghost" id="x" type="button" style="min-height:40px;padding:4px 14px">إغلاق ✕</button></div>
+    <h2 style="font-size:26px;margin:8px 0">${h.ic} ${h.t}</h2><p>${h.d}</p>
+    <div class="card" style="background:#f6f2ff;box-shadow:none"><b>✎ سؤال المفتش:</b> ${h.q.q}<div class="opts">${h.q.o.map((o, i) => `<button class="opt" type="button" data-i="${i}">${o}</button>`).join('')}</div><div class="fb" id="hfb"></div></div>`;
+  $('#ov').classList.add('show');
+  $('#x').onclick = () => $('#ov').classList.remove('show');
+  document.querySelectorAll('#ovc .opt').forEach(b => b.onclick = () => {
+    const ok = +b.dataset.i === h.q.a; b.classList.add(ok ? 'good' : 'bad');
+    const f = $('#hfb'); f.className = 'fb show ' + (ok ? 'good' : 'bad'); f.textContent = ok ? '✓ صحيح! أحسنت يا مفتش.' : '✗ فكّر مرة أخرى، واقرأ ما كتبه نوري.';
+    if (ok) { N.sfx.ok(); seen.add(k); h.el.classList.add('seen'); $('#count').textContent = `اكتشفت ${seen.size} من 6`;
+      if (seen.size === H.length) setTimeout(() => { $('#ov').classList.remove('show'); challenge(); }, 1200); } else N.sfx.no();
+  });
+}
+
+/* تحدي المهندس: إضاءة مصباحين ببطارية واحدة (إ1) — اضغط على الأسلاك لتشغيلها أو إيقافها */
+function challenge() {
+  $('#mtext').innerHTML = '<b>المهمة 2: تحدّي المهندس</b> — أضئ المصباحين ببطارية واحدة. هل تجد طريقتين؟';
+  N.speak('تحدي المهندس: أضئ المصباحين ببطارية واحدة. المس الأسلاك لتصلها.');
+  const p = $('#panel'); p.hidden = false; p.scrollIntoView({ behavior: 'smooth' });
+  const nodes = { P: [470, 300], M: [130, 300], A1: [390, 112], A2: [350, 112], B1: [250, 112], B2: [210, 112] };
+  const wires = [['P', 'A1'], ['A2', 'B1'], ['B2', 'M'], ['A2', 'M'], ['P', 'B1']];
+  const on = wires.map(() => false); const found = new Set();
+  p.innerHTML = `<div class="nouri-say"><img src="img/nouri_wires.png" alt=""><div class="bubble">المس كل سلك رمادي لتصله (يصبح ملوّنًا)، والمسه مرة أخرى لتفصله. يضيء المصباح عندما تمر فيه الكهرباء في طريق كاملة من البطارية وإليها.</div></div>
+    <svg id="two" viewBox="0 0 600 360"><rect width="600" height="360" rx="20" fill="#f6f2ff"/>
+      ${[['A', 370], ['B', 230]].map(([n, x]) => `<g><circle id="h${n}" cx="${x}" cy="70" r="44" fill="#ffe27a" opacity="0"/><circle id="g${n}" cx="${x}" cy="70" r="30" fill="#eef2f7" stroke="#9aa4b2" stroke-width="3"/><rect x="${x - 22}" y="96" width="44" height="16" rx="4" fill="#9aa4b2"/><text x="${x}" y="24" text-anchor="middle" font-size="17" font-weight="800" fill="#4c1d95">المصباح ${n === 'A' ? '1' : '2'}</text></g>`).join('')}
+      <rect x="150" y="280" width="300" height="44" rx="10" fill="#222c3c"/><rect x="380" y="280" width="70" height="44" rx="10" fill="#d9a33a"/>
+      <text x="482" y="308" font-size="26" font-weight="800" fill="#d0392b">+</text><text x="100" y="310" font-size="28" font-weight="800" fill="#2563eb">−</text>
+      <g id="ws"></g></svg>
+    <div class="fb" id="tfb"></div><p class="small" id="found">الطرائق التي اكتشفتها: 0 من 2</p>`;
+  function lit() {
+    // مصباح مضاء إذا وُجد مسار P→...→M يمر به (بحث عن كل المسارات البسيطة)
+    const adj = {}; const add = (a, b, e) => { (adj[a] = adj[a] || []).push([b, e]); (adj[b] = adj[b] || []).push([a, e]); };
+    wires.forEach((w, i) => on[i] && add(w[0], w[1], 'w' + i)); add('A1', 'A2', 'A'); add('B1', 'B2', 'B');
+    const res = { A: false, B: false };
+    (function dfs(n, vis, used) { if (n === 'M') { used.forEach(e => { if (e === 'A' || e === 'B') res[e] = true; }); return; }
+      (adj[n] || []).forEach(([m, e]) => { if (!vis.has(m)) { vis.add(m); dfs(m, vis, used.concat(e)); vis.delete(m); } }); })('P', new Set(['P']), []);
+    return res;
+  }
+  function draw() {
+    const r = lit();
+    $('#ws').innerHTML = wires.map((w, i) => { const a = nodes[w[0]], b = nodes[w[1]]; const mx = (a[0] + b[0]) / 2, my = Math.max(a[1], b[1]) + (a[1] === b[1] ? 40 : 30);
+      const d = `M${a[0]} ${a[1]} Q ${mx} ${my} ${b[0]} ${b[1]}`;
+      return `<path class="w" data-i="${i}" d="${d}" stroke="${on[i] ? (i % 2 ? '#2563eb' : '#d0392b') : '#c9cfd8'}" stroke-width="${on[i] ? 7 : 9}" stroke-dasharray="${on[i] ? '' : '10 8'}" fill="none" stroke-linecap="round"/>` +
+        (on[i] && (r.A || r.B) ? `<path d="${d}" stroke="#ffd84d" stroke-width="3" fill="none" class="flow"/>` : ''); }).join('') +
+      Object.entries(nodes).map(([k, p]) => `<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#334155"/>`).join('');
+    ['A', 'B'].forEach(n => { $('#h' + n).setAttribute('opacity', r[n] ? .55 : 0); $('#g' + n).setAttribute('fill', r[n] ? '#ffe27a' : '#eef2f7'); });
+    document.querySelectorAll('#ws .w').forEach(pth => pth.onclick = () => { const i = +pth.dataset.i; on[i] = !on[i]; N.sfx.zap(); draw(); check(); });
+    return r;
+  }
+  function check() {
+    const r = lit(), f = $('#tfb');
+    if (r.A && r.B) {
+      const key = on.map(x => x ? 1 : 0).join('');
+      const kind = (on[1] && !on[3] && !on[4]) ? 'series' : 'parallel';
+      if (!found.has(kind)) { found.add(kind); N.sfx.win(); }
+      f.className = 'fb show good';
+      f.textContent = kind === 'series' ? '✓ أضاء المصباحان! هنا الكهرباء تمر في المصباح الأول ثم الثاني ثم تعود إلى البطارية: طريق واحدة. جرّب: لو انفصل سلك، ينطفئ المصباحان معًا.' : '✓ أضاء المصباحان! هنا لكل مصباح طريق خاصة به من البطارية وإليها. جرّب أن تفصل سلك أحدهما: يبقى الآخر مضيئًا!';
+      $('#found').textContent = 'الطرائق التي اكتشفتها: ' + found.size + ' من 2';
+      if (found.size === 2 && !p.dataset.done) { p.dataset.done = 1; setTimeout(quiz, 2600); }
+    } else if (r.A || r.B) { f.className = 'fb show bad'; f.textContent = 'أضاء مصباح واحد فقط. كيف تجعل الكهرباء تمرّ في المصباح الآخر أيضًا؟'; }
+    else { f.className = 'fb'; }
+  }
+  draw();
+}
+function quiz() {
+  $('#mtext').innerHTML = '<b>التقييم:</b> «تحدّي الخبراء» — 5 أسئلة.';
+  const p = $('#panel'); p.innerHTML = '<div id="q"></div>'; p.scrollIntoView({ behavior: 'smooth' });
+  N.quizRunner($('#q'), N.quiz.high, { label: 'تحدّي الخبراء', done: s => {
+    const pass = s >= 4; N.store.set('quiz_high', { score: s, pass });
+    p.innerHTML = `<div style="text-align:center"><img src="img/${pass ? 'nouri_celebrate' : 'nouri_think'}.png" alt="" style="height:170px;margin:0 auto"><h2 style="font-size:32px">${s} من 5</h2>
+      ${pass ? '<span class="badge">🏅 شارة مفتش السلامة</span><p>أحسنت يا خبير! الآن ساعد نوري في غرفة طوارئ المنامة.</p><a class="btn" href="lab.html">إلى غرفة الطوارئ (واجهة الهدف) ←</a>' : '<p>تحتاج إلى 4 إجابات صحيحة. راجع بطاقات النقاط مع زميلك، ثم أعد التحدي.</p><button class="btn" type="button" onclick="location.reload()">أعد الجولة</button>'}
+      <div class="row" style="justify-content:center;margin-top:12px"><a class="btn ghost" href="kit.html">صندوق العُدّة</a><a class="btn ghost" href="station.html">محطة التيار</a><a class="btn ghost" href="index.html">مركز نوري</a></div></div>`;
+    pass ? N.sfx.win() : N.sfx.no();
+  } });
+}
+window._challenge = challenge;
+</script>
+</body>
+</html>

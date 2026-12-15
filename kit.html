@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/nouri_wave.png">
+<title>صندوق عُدّة نوري — المسار الأول</title>
+<link rel="stylesheet" href="css/nouri.css">
+<style>
+:root{--accent:#ffb347;--path:#e8822a}
+body{background:linear-gradient(180deg,#3a2414,#1d140c 70%)}
+.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.lv{background:#fff;border-radius:16px;padding:10px 6px;text-align:center;font-weight:800;font-size:15px;color:var(--ink);border:3px solid transparent;position:relative}
+.lv.on{border-color:var(--path);background:#fff3e0}
+.lv.done{background:#e3f8ef}
+.lv .need{display:block;font-size:12px;font-weight:700;color:#b45309}
+.lv .ok{display:block;font-size:12px;color:#0b7a50}
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.part{background:#fffaf2;border:3px solid #f1d9b8;border-radius:18px;padding:10px;display:flex;flex-direction:column;align-items:center;font-weight:800}
+.part img{height:110px;object-fit:contain}
+.part.lit{border-color:var(--ok);background:#e3f8ef}
+#circ{width:100%;max-width:560px;display:block;margin:0 auto;touch-action:manipulation}
+#circ .end{cursor:pointer}
+#circ .term{cursor:pointer}
+.flow{stroke-dasharray:4 14;animation:flow 0.9s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-36}}
+</style>
+</head>
+<body>
+<div class="top"><img src="img/nouri_battery.png" alt=""><div class="t">صندوق عُدّة نوري</div><span class="pill" style="background:#e8822a;color:#fff">المسار الأول · أقل من 25</span></div>
+<div class="wrap">
+  <div class="hero"><img src="img/scene_path1.jpg" alt="نوري يخرج بطارية من صندوق العدة"><div class="in">
+    <h1>صندوق عُدّة نوري</h1>
+    <p>في صندوقي أربعة أدراج. افتح كل درج والعب، واجمع النجوم لتحصل على شارة «متدرّب العُدّة». هكذا نجهّز الأدوات التي نحتاجها لإعادة أضواء المنامة.</p>
+  </div></div>
+  <div class="levels" id="levels"></div>
+  <div class="card" id="stage"></div>
+  <div class="card teacher"><b>دور المعلم في هذا المسار:</b> يجلس مع مجموعة الصندوق لأنها الأحوج إلى الدعم، وينمذج الدرج الأول بصوت مرتفع (أنا أعمل، ثم نعمل معًا، ثم تعمل وحدك)، ويُري التلاميذ بطارية ومصباحًا وأسلاكًا حقيقية من نشاط «أستكشف» ص119، ويقدّم تلميحًا بدل الإجابة لمن يتعثّر.</div>
+</div>
+<div class="overlay" id="ov"><div class="card pop" id="ovc"></div></div>
+<script src="js/data.js"></script>
+<script src="js/nouri.js"></script>
+<script>
+{
+  const N = window.NOURI, $ = s => document.querySelector(s);
+  const weak = N.weakSkills();               // مهارات الفاقد من الاختبار التشخيصي
+  const L = [
+    { t: 'يعمل بالكهرباء؟', sk: ['m1b'], run: lv1 },
+    { t: 'تعرّف على عُدّتي', sk: ['m1a', 'm3a'], run: lv2 },
+    { t: 'صندوق المواد', sk: ['m5a'], run: lv4 },
+    { t: 'شغّل المصباح', sk: ['m3b', 'm4a'], run: lv3 }
+  ];
+  let cur = 0, done = [false, false, false, false];
+  function need(l) { return !weak ? true : l.sk.some(s => weak.includes(s)); }
+  function drawLevels() {
+    $('#levels').innerHTML = L.map((l, k) => `<button class="lv ${k === cur ? 'on' : ''} ${done[k] ? 'done' : ''}" data-k="${k}" type="button">${done[k] ? '⭐ ' : ''}الدرج ${k + 1}<br>${l.t}${need(l) ? '<span class="need">● مطلوب لك</span>' : '<span class="ok">✓ تعرفه — اختياري</span>'}</button>`).join('');
+    document.querySelectorAll('.lv').forEach(b => b.onclick = () => { cur = +b.dataset.k; open(); });
+  }
+  function head(title, say, img) {
+    return `<div class="nouri-say"><img src="img/${img || 'nouri_point.png'}" alt=""><div class="bubble"><b>${title}</b><br>${say} <button class="speak" type="button" id="say">🔊</button></div></div>`;
+  }
+  function bindSay(t) { const b = $('#say'); if (b) b.onclick = () => N.speak(t); }
+  function open() { drawLevels(); L[cur].run(); window.scrollTo({ top: $('#levels').offsetTop - 70, behavior: 'smooth' }); }
+  function finishLevel() {
+    done[cur] = true; N.sfx.win();
+    const nxt = done.indexOf(false);
+    $('#ovc').innerHTML = `<img src="img/nouri_thumbs.png" alt="" style="height:150px;margin:0 auto"><h2 style="font-size:30px">أحسنت! ⭐</h2><p>أنهيت درج «${L[cur].t}».</p><button class="btn" id="ovb" type="button">${nxt < 0 ? 'إلى تقييم المسار ←' : 'الدرج التالي ←'}</button>`;
+    $('#ov').classList.add('show');
+    $('#ovb').onclick = () => { $('#ov').classList.remove('show'); if (nxt < 0) quiz(); else { cur = nxt; open(); } };
+  }
+
+  /* الدرج 1: يعمل بالكهرباء أم لا (م2) */
+  function lv1() {
+    const say = 'افرز الأشياء: المس البطاقة ثم المس الصندوق المناسب.';
+    $('#stage').innerHTML = head('الدرج 1: يعمل بالكهرباء؟', say) + '<div id="s"></div>'; bindSay(say);
+    const it = [
+      { name: 'مروحة', img: 'i_fan.png', bin: 'e', why: 'المروحة تحتاج الكهرباء لتدور.' },
+      { name: 'دراجة هوائية', img: 'i_bicycle.png', bin: 'n', why: 'الدراجة تتحرك بقوة أرجلنا، لا بالكهرباء.' },
+      { name: 'تلفاز', img: 'i_tv.png', bin: 'e', why: 'التلفاز يعمل بالكهرباء.' },
+      { name: 'كتاب', img: 'i_book.png', bin: 'n', why: 'نقرأ الكتاب دون كهرباء.' },
+      { name: 'محمصة', img: 'i_toaster.png', bin: 'e', why: 'المحمصة تحوّل الكهرباء إلى حرارة.' },
+      { name: 'مقص', img: 'i_scissors.png', bin: 'n', why: 'المقص يعمل بأيدينا.' },
+      { name: 'كشّاف', img: 'i_torch.png', bin: 'e', why: 'في الكشّاف بطارية تعطيه الكهرباء.' },
+      { name: 'قلم رصاص', img: 'i_pencil.png', bin: 'n', why: 'القلم لا يحتاج كهرباء.' }
+    ].map(x => Object.assign(x, { hint: 'هل يحتاج هذا الشيء إلى بطارية أو مقبس ليعمل؟' }));
+    N.sorter($('#s'), it, [{ id: 'e', name: '⚡ يعمل بالكهرباء', color: '#e8822a' }, { id: 'n', name: 'لا يحتاج كهرباء', color: '#64748b' }], finishLevel);
+  }
+
+  /* الدرج 2: أجزاء الدائرة وطرفا البطارية (م1، م5) */
+  function lv2() {
+    const say = 'المس كل أداة لتسمع اسمها ووظيفتها، ثم أجب عن طلبات نوري.';
+    const parts = [
+      { k: 'b', name: 'البطارية', img: 'i_battery.png', d: 'مصدر الكهرباء في الدائرة. لها طرفان: موجب (+) وسالب (−).' },
+      { k: 'w', name: 'السلك', img: 'i_wire.png', d: 'ينقل الكهرباء من البطارية إلى المصباح ويعيدها.' },
+      { k: 'l', name: 'المصباح', img: 'i_bulb.png', d: 'يضيء عندما تمرّ فيه الكهرباء، فيحوّلها إلى ضوء.' }
+    ];
+    const tasks = [{ q: 'المس السلك.', a: 'w' }, { q: 'المس مصدر الكهرباء.', a: 'b' }, { q: 'المس الأداة التي تحوّل الكهرباء إلى ضوء.', a: 'l' }];
+    let seen = new Set(), t = -1;
+    $('#stage').innerHTML = head('الدرج 2: تعرّف على عُدّتي', say, 'nouri_battery.png') +
+      `<div class="parts">${parts.map(p => `<button class="part" type="button" data-k="${p.k}"><img src="img/${p.img}" alt=""><span>${p.name}</span></button>`).join('')}</div>
+       <div class="card" style="background:#fffaf2;margin-top:12px" id="task"><b id="tq">المس الأدوات الثلاث أولًا لتتعرّف عليها.</b></div><div class="fb" id="fb2"></div>`;
+    bindSay(say);
+    const fb = $('#fb2');
+    document.querySelectorAll('.part').forEach(b => b.onclick = () => {
+      const p = parts.find(x => x.k === b.dataset.k);
+      if (t < 0) {
+        seen.add(p.k); b.classList.add('lit'); N.sfx.tap(); N.speak(p.name + '. ' + p.d);
+        fb.className = 'fb show good'; fb.textContent = p.name + ': ' + p.d;
+        if (seen.size === 3) setTimeout(nextTask, 900);
+      } else {
+        if (p.k === tasks[t].a) { N.sfx.ok(); fb.className = 'fb show good'; fb.textContent = '✓ صحيح: ' + p.d; setTimeout(nextTask, 900); }
+        else { N.sfx.no(); fb.className = 'fb show bad'; fb.textContent = '✗ هذا ' + p.name + '. حاول مرة أخرى.'; }
+      }
+    });
+    function nextTask() {
+      t++;
+      if (t < tasks.length) { $('#tq').textContent = '🎯 ' + tasks[t].q; N.speak(tasks[t].q); document.querySelectorAll('.part').forEach(x => x.classList.remove('lit')); }
+      else terminals();
+    }
+    function terminals() {
+      $('#task').innerHTML = `<b>🎯 آخر مهمة: المس الطرف الموجب (+) للبطارية، ثم الطرف السالب (−).</b>
+        <svg viewBox="0 0 320 120" style="width:100%;max-width:420px;display:block;margin:10px auto">
+          <rect x="40" y="30" width="230" height="60" rx="12" fill="#222c3c"/><rect x="40" y="30" width="80" height="60" rx="12" fill="#d9a33a"/>
+          <rect x="270" y="45" width="16" height="30" rx="4" fill="#9aa4b2"/>
+          <g class="t" data-t="+" style="cursor:pointer"><circle cx="24" cy="60" r="22" fill="#fff" stroke="#d0392b" stroke-width="4"/><text x="24" y="69" text-anchor="middle" font-size="28" font-weight="800" fill="#d0392b">+</text></g>
+          <g class="t" data-t="-" style="cursor:pointer"><circle cx="300" cy="60" r="20" fill="#fff" stroke="#2563eb" stroke-width="4"/><text x="300" y="69" text-anchor="middle" font-size="30" font-weight="800" fill="#2563eb">−</text></g>
+        </svg>`;
+      N.speak('المس الطرف الموجب للبطارية');
+      let step = 0;
+      document.querySelectorAll('.t').forEach(g => g.onclick = () => {
+        const want = step === 0 ? '+' : '-';
+        if (g.dataset.t === want) {
+          N.sfx.ok(); g.querySelector('circle').setAttribute('fill', '#e3f8ef'); step++;
+          fb.className = 'fb show good'; fb.textContent = step === 1 ? '✓ هذا الطرف الموجب (+). الآن المس الطرف السالب (−).' : '✓ رائع! للبطارية طرفان: موجب وسالب، نصل بهما الأسلاك.';
+          if (step === 2) setTimeout(finishLevel, 900); else N.speak('الآن المس الطرف السالب');
+        } else { N.sfx.no(); fb.className = 'fb show bad'; fb.textContent = '✗ انظر إلى الإشارة: (+) موجب، و(−) سالب.'; }
+      });
+    }
+  }
+
+  /* الدرج 3: صندوق المواد (م8) */
+  function lv4() {
+    const say = 'افرز الأشياء حسب المادة التي صُنعت منها.';
+    $('#stage').innerHTML = head('الدرج 3: صندوق المواد', say, 'nouri_magnify.png') + '<div id="s"></div>'; bindSay(say);
+    const it = [
+      { name: 'ملعقة', img: 'm_spoon.png', bin: 'metal', why: 'الملعقة من المعدن: لامعة وقوية.' },
+      { name: 'مسطرة', img: 'm_ruler.png', bin: 'plastic', why: 'المسطرة من البلاستيك.' },
+      { name: 'كأس', img: 'm_glass.png', bin: 'glass', why: 'الكأس من الزجاج: شفاف وقد ينكسر.' },
+      { name: 'ممحاة', img: 'm_eraser.png', bin: 'rubber', why: 'الممحاة من المطاط: طرية ولينة.' },
+      { name: 'مسمار', img: 'm_nail.png', bin: 'metal', why: 'المسمار من الحديد، والحديد معدن.' },
+      { name: 'غطاء علبة', img: 'm_cap.png', bin: 'plastic', why: 'غطاء العلبة من البلاستيك.' },
+      { name: 'بالون', img: 'i_balloon.png', bin: 'rubber', why: 'البالون من المطاط، لذلك يتمدد.' },
+      { name: 'مفتاح', img: 'i_key.png', bin: 'metal', why: 'المفتاح من المعدن.' }
+    ].map(x => Object.assign(x, { hint: 'المسه بعينيك: هل هو لامع وقوي؟ شفاف؟ طري؟ خفيف ملوّن؟' }));
+    N.sorter($('#s'), it, [{ id: 'metal', name: 'معدن', color: '#64748b' }, { id: 'plastic', name: 'بلاستيك', color: '#2563eb' }, { id: 'glass', name: 'زجاج', color: '#0891b2' }, { id: 'rubber', name: 'مطاط', color: '#db2777' }], finishLevel);
+  }
+
+  /* الدرج 4: شغّل المصباح (م6، م7) */
+  function lv3() {
+    const say = 'المس طرف السلك الأحمر، ثم المس أحد طرفي البطارية. افعل الشيء نفسه مع السلك الأزرق.';
+    $('#stage').innerHTML = head('الدرج 4: شغّل المصباح', say, 'nouri_wires.png') + `
+      <svg id="circ" viewBox="0 0 560 330">
+        <rect x="0" y="0" width="560" height="330" rx="20" fill="#fdf3e3"/>
+        <g id="bulb"><circle id="halo" cx="280" cy="80" r="62" fill="#ffe27a" opacity="0"/><circle id="glass" cx="280" cy="80" r="40" fill="#eef2f7" stroke="#9aa4b2" stroke-width="3"/>
+          <path d="M268 92 q6 -26 12 0 q6 -26 12 0" fill="none" stroke="#8a8f99" stroke-width="3"/><rect x="262" y="118" width="36" height="26" rx="4" fill="#9aa4b2"/>
+          <circle cx="266" cy="150" r="6" fill="#555"/><circle cx="294" cy="150" r="6" fill="#555"/></g>
+        <g><rect x="160" y="240" width="240" height="64" rx="12" fill="#222c3c"/><rect x="160" y="240" width="80" height="64" rx="12" fill="#d9a33a"/><rect x="400" y="256" width="14" height="32" rx="4" fill="#9aa4b2"/></g>
+        <g class="term" data-t="+"><circle cx="140" cy="272" r="20" fill="#fff" stroke="#d0392b" stroke-width="4"/><text x="140" y="281" text-anchor="middle" font-size="26" font-weight="800" fill="#d0392b">+</text></g>
+        <g class="term" data-t="-"><circle cx="436" cy="272" r="20" fill="#fff" stroke="#2563eb" stroke-width="4"/><text x="436" y="282" text-anchor="middle" font-size="28" font-weight="800" fill="#2563eb">−</text></g>
+        <path id="wr" d="" stroke="#d0392b" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path id="wb" d="" stroke="#2563eb" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path id="fr" d="" stroke="#ffd84d" stroke-width="4" fill="none" class="flow" opacity="0"/>
+        <path id="fb_" d="" stroke="#ffd84d" stroke-width="4" fill="none" class="flow" opacity="0"/>
+        <circle class="end" id="er" cx="120" cy="170" r="14" fill="#d0392b" stroke="#fff" stroke-width="3"/>
+        <circle class="end" id="eb" cx="440" cy="170" r="14" fill="#2563eb" stroke="#fff" stroke-width="3"/>
+      </svg><div class="fb" id="fb3"></div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost" id="reset" type="button">أعد المحاولة</button></div>`;
+    bindSay(say);
+    const st = { r: null, b: null }; let pick = null;
+    const pos = { '+': [140, 252], '-': [436, 252] }, start = { r: [266, 150], b: [294, 150] };
+    function draw() {
+      ['r', 'b'].forEach(k => {
+        const e = st[k] ? pos[st[k]] : (k === 'r' ? [120, 170] : [440, 170]);
+        const s = start[k], d = `M${s[0]} ${s[1]} C ${s[0]} ${s[1] + 60}, ${e[0]} ${e[1] - 70}, ${e[0]} ${e[1]}`;
+        $('#w' + k).setAttribute('d', d);
+        const end = $('#e' + k); end.setAttribute('cx', e[0]); end.setAttribute('cy', e[1]);
+        $(k === 'r' ? '#fr' : '#fb_').setAttribute('d', d);
+      });
+      const lit = st.r && st.b && st.r !== st.b;
+      $('#halo').setAttribute('opacity', lit ? .55 : 0); $('#glass').setAttribute('fill', lit ? '#ffe27a' : '#eef2f7');
+      $('#fr').setAttribute('opacity', lit ? 1 : 0); $('#fb_').setAttribute('opacity', lit ? 1 : 0);
+      const fb = $('#fb3');
+      if (lit) {
+        N.sfx.win(); fb.className = 'fb show good';
+        fb.textContent = '✓ أضاء المصباح! الكهرباء خرجت من البطارية، وسرت في السلك، ومرّت في المصباح، ثم عادت إلى البطارية. السلك ينقل الكهرباء، والمصباح يحوّلها إلى ضوء.';
+        N.speak('أضاء المصباح! الكهرباء خرجت من البطارية ومرّت في المصباح ثم عادت إليها.');
+        setTimeout(finishLevel, 2600);
+      } else if (st.r && st.b && st.r === st.b) {
+        N.sfx.no(); fb.className = 'fb show bad'; fb.textContent = '✗ السلكان على الطرف نفسه! يحتاج المصباح أن يتصل بطرفَي البطارية: الموجب والسالب.';
+      } else if (st.r || st.b) { fb.className = 'fb show bad'; fb.textContent = 'سلك واحد لا يكفي… المصباح لم يضئ بعد. صل السلك الآخر.'; }
+    }
+    document.querySelectorAll('.end').forEach(e => e.onclick = () => { pick = e.id[1]; N.sfx.tap(); e.setAttribute('r', 18); });
+    document.querySelectorAll('.term').forEach(t => t.onclick = () => {
+      if (!pick) { $('#fb3').className = 'fb show bad'; $('#fb3').textContent = 'المس طرف السلك أولًا.'; return; }
+      st[pick] = t.dataset.t; $('#e' + pick).setAttribute('r', 14); pick = null; N.sfx.zap(); draw();
+    });
+    $('#reset').onclick = () => { st.r = st.b = null; draw(); $('#fb3').className = 'fb'; };
+    draw();
+  }
+
+  /* تقييم المسار: 5 أسئلة، النجاح 4 من 5 */
+  function quiz() {
+    $('#levels').innerHTML = '';
+    $('#stage').innerHTML = '<div id="q"></div>';
+    N.quizRunner($('#q'), N.quiz.low, {
+      label: 'تقييم المسار', done: (s) => {
+        const pass = s >= 4; N.store.set('quiz_low', { score: s, pass });
+        $('#stage').innerHTML = `<div style="text-align:center"><img src="img/${pass ? 'nouri_celebrate' : 'nouri_think'}.png" alt="" style="height:170px;margin:0 auto">
+          <h2 style="font-size:32px">${s} من 5</h2>
+          ${pass ? '<span class="badge">🏅 شارة متدرّب العُدّة</span><p>أصبحت جاهزًا! انطلق إلى غرفة طوارئ المنامة لتعيد الأضواء.</p><a class="btn" href="lab.html">إلى غرفة الطوارئ (واجهة الهدف) ←</a>'
+            : '<p>تحتاج إلى 4 إجابات صحيحة. افتح الأدراج مرة أخرى مع معلمك، ثم أعد التقييم.</p><button class="btn" type="button" onclick="location.reload()">أعد الأدراج</button>'}
+          <div class="row" style="justify-content:center;margin-top:12px"><a class="btn ghost" href="station.html">محطة التيار</a><a class="btn ghost" href="house.html">بيت السلامة 360</a><a class="btn ghost" href="index.html">مركز نوري</a></div></div>`;
+        pass ? N.sfx.win() : N.sfx.no();
+      }
+    });
+  }
+  open();
+}
+</script>
+</body>
+</html>

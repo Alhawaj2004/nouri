@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/nouri_wave.png">
+<title>نوري يعيد أضواء المنامة — مركز الأنشطة</title>
+<link rel="stylesheet" href="css/nouri.css">
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.door{display:block;background:#fff;border-radius:22px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .2s}
+.door:hover{transform:translateY(-4px)}
+.door img{width:100%;height:160px;object-fit:cover}
+.door .in{padding:12px 14px;border-top:6px solid var(--c)}
+.door h3{margin:0 0 4px;font-size:21px}
+.door p{margin:0;font-size:15px;color:#475569}
+.door .st{float:left;font-weight:800;font-size:14px}
+</style>
+</head>
+<body>
+<div class="top"><img src="img/nouri_wave.png" alt=""><div class="t">نوري يعيد أضواء المنامة</div><span class="pill">علوم · الصف الثالث</span></div>
+<div class="wrap">
+  <div class="hero"><img src="img/scene_cover.jpg" alt="نوري في المنامة أثناء العاصفة"><div class="in">
+    <h1>أهلًا! أنا نوري 💡</h1>
+    <p>العاصفة أطفأت أضواء المنامة. ابدأ باختبار «بوابة أكاديمية الطاقة»، فيختار لك مسارك المناسب، ثم ساعدني في غرفة الطوارئ.</p>
+    <a class="btn" href="test.html">ابدأ من بوابة الأكاديمية ←</a></div></div>
+  <div class="card" style="padding:14px 18px"><b>🎯 الهدف:</b> <span id="obj"></span></div>
+  <div class="grid" id="g"></div>
+  <div class="card teacher"><b>للمعلم:</b> درس «الكهرباء» (الوحدة السادسة، الفصل 12، ص118–125). يعمل الموقع على الحاسوب والجهاز اللوحي والجوال؛ والواقع المعزز يعمل على أجهزة أندرويد التي تدعم WebXR، وفي الأجهزة الأخرى يظهر المشهد ثلاثي الأبعاد للتدوير باللمس. نتائج التلميذ تُحفظ في جهازه، وتُنسخ للمعلم من زر «نسخ النتيجة».</div>
+  <p class="small" style="text-align:center;color:#cbd5e1">إعداد: جعفر كاظم جعفر (202209392) — جامعة البحرين، كلية محمد جابر الأنصاري للمعلمين — TCIT419</p>
+</div>
+<script src="js/data.js"></script>
+<script src="js/nouri.js"></script>
+<script>
+const N = window.NOURI, S = N.store.get() || {}, st = k => S[k];
+document.querySelector('#obj').textContent = N.objective;
+const d = st('diag'), c = st('card');
+const doors = [
+  ['test.html', 'scene_diag.jpg', '#ffc83d', 'البداية: بوابة الأكاديمية', 'الاختبار التشخيصي: 20 سؤالًا يحدد مسارك.', d ? `✓ ${d.score} من 100` : ''],
+  ['kit.html', 'scene_path1.jpg', '#e8822a', 'المسار الأول: صندوق عُدّة نوري', 'لمن درجته أقل من 25: ألعاب وجوائز.', st('quiz_low') ? (st('quiz_low').pass ? '✓ اجتاز' : '↻') : ''],
+  ['station.html', 'scene_path2.jpg', '#14a7b8', 'المسار الثاني: محطة التيار', 'لمن درجته من 25 إلى 75: واقع معزز.', st('quiz_mid') ? (st('quiz_mid').pass ? '✓ اجتاز' : '↻') : ''],
+  ['house.html', 'scene_path3.jpg', '#8a5cd6', 'المسار الثالث: بيت السلامة 360', 'لمن درجته أكثر من 75: إثراء وجولة 360.', st('quiz_high') ? (st('quiz_high').pass ? '✓ اجتاز' : '↻') : ''],
+  ['lab.html', 'scene_goal.jpg', '#ff8a1f', 'الهدف: غرفة طوارئ المنامة', 'واجهة الهدف: اختبر 8 مواد في دائرة على طاولتك.', ''],
+  ['card.html', 'scene_end.jpg', '#1fb27a', 'التقييم: بطاقة المهندس', 'تقييم الهدف: 10 دقائق، النجاح 7 من 8.', c ? `✓ ${c.score} من 8` : '']
+];
+document.querySelector('#g').innerHTML = doors.map(([h, im, col, t, p, s]) => `<a class="door" href="${h}" style="--c:${col}"><img src="img/thumb_${im.replace('scene_', '')}" alt=""><div class="in"><span class="st">${s}</span><h3>${t}</h3><p>${p}</p></div></a>`).join('');
+</script>
+</body>
+</html>
