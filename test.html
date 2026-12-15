@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="img/nouri_wave.png">
+<link rel="icon" href="nouri_wave.png">
 <title>بوابة أكاديمية الطاقة — الاختبار التشخيصي</title>
-<link rel="stylesheet" href="css/nouri.css">
+<link rel="stylesheet" href="nouri.css">
 <style>
 body{background:linear-gradient(180deg,#1b1240,#0a1a33 60%)}
 :root{--accent:#ffc83d}
@@ -19,15 +19,15 @@ input.name{font:inherit;font-size:20px;padding:12px 16px;border-radius:14px;bord
 </style>
 </head>
 <body>
-<div class="top"><img src="img/nouri_clipboard.png" alt=""><div class="t">بوابة أكاديمية الطاقة</div><span class="pill">الاختبار التشخيصي</span></div>
+<div class="top"><img src="nouri_clipboard.png" alt=""><div class="t">بوابة أكاديمية الطاقة</div><span class="pill">الاختبار التشخيصي</span></div>
 <div class="wrap" id="app">
   <section id="start">
-    <div class="hero"><img src="img/scene_diag.jpg" alt="نوري أمام بوابة أكاديمية الطاقة"><div class="in">
+    <div class="hero"><img src="scene_diag.jpg" alt="نوري أمام بوابة أكاديمية الطاقة"><div class="in">
       <h1>بطاقة دخول الأكاديمية</h1>
       <p>قبل أن نعيد أضواء المنامة، أريد أن أعرف ماذا تعرف عن الكهرباء. أجب عن 20 سؤالًا قصيرًا، وسأفتح لك الباب المناسب لك.</p>
     </div></div>
     <div class="card">
-      <div class="nouri-say"><img src="img/nouri_wave.png" alt=""><div class="bubble">مرحبًا! أنا نوري. هذا ليس امتحانًا؛ إنه بطاقة تحدد من أين تبدأ رحلتك. اضغط 🔊 لأقرأ لك كل سؤال.</div></div>
+      <div class="nouri-say"><img src="nouri_wave.png" alt=""><div class="bubble">مرحبًا! أنا نوري. هذا ليس امتحانًا؛ إنه بطاقة تحدد من أين تبدأ رحلتك. اضغط 🔊 لأقرأ لك كل سؤال.</div></div>
       <div class="row" style="margin:10px 0 6px"><span class="tag">20 سؤالًا</span><span class="tag">كل سؤال 5 درجات</span><span class="tag">المجموع 100</span><span class="tag">4 مستويات من السهل إلى الصعب</span></div>
       <label for="nm" class="small">اكتب اسمك:</label><br>
       <input id="nm" class="name" autocomplete="off" placeholder="اسمي…">
@@ -38,8 +38,8 @@ input.name{font:inherit;font-size:20px;padding:12px 16px;border-radius:14px;bord
   <section id="quiz" class="card" hidden></section>
   <section id="result" hidden></section>
 </div>
-<script src="js/data.js"></script>
-<script src="js/nouri.js"></script>
+<script src="data.js"></script>
+<script src="nouri.js"></script>
 <script>
 {
   const N = window.NOURI;
@@ -70,13 +70,13 @@ input.name{font:inherit;font-size:20px;padding:12px 16px;border-radius:14px;bord
     const scene = { low: 'thumb_path1.jpg', mid: 'thumb_path2.jpg', high: 'thumb_path3.jpg' }[path];
     $('#result').innerHTML = `
       <div class="card pop" style="text-align:center">
-        <div class="nouri-say" style="justify-content:center"><img src="img/nouri_celebrate.png" alt=""><div class="bubble" style="flex:0 1 420px">أحسنت يا ${N.esc(name)}! انتهيت من بطاقة الدخول.</div></div>
+        <div class="nouri-say" style="justify-content:center"><img src="nouri_celebrate.png" alt=""><div class="bubble" style="flex:0 1 420px">أحسنت يا ${N.esc(name)}! انتهيت من بطاقة الدخول.</div></div>
         <div class="big">${score}<span style="font-size:28px"> / 100</span></div>
         <div class="stars">${'★'.repeat(Math.max(1, Math.round(score / 20)))}</div>
       </div>
       <div class="card"><h2 style="font-size:26px">نتيجتك في كل مهارة</h2>${rows}</div>
       <div class="door pop" style="background:${P.color}">
-        <img src="img/${scene}" alt="">
+        <img src="${scene}" alt="">
         <div style="flex:1"><div class="small" style="color:#fff">درجتك ${P.range} درجة، فطريقك هو:</div>
           <h2 style="font-size:32px">${P.name}</h2>
           <p id="cd" style="margin:6px 0 10px">سينقلك نوري تلقائيًا بعد <b>10</b> ثوانٍ…</p>

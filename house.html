@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="img/nouri_wave.png">
+<link rel="icon" href="nouri_wave.png">
 <title>بيت السلامة 360 — المسار الثالث (إثراء)</title>
-<link rel="stylesheet" href="css/nouri.css">
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<link rel="stylesheet" href="nouri.css">
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <style>
 :root{--accent:#c6a8ff;--path:#8a5cd6}
 body{background:linear-gradient(180deg,#2a1748,#0a1a33 70%)}
@@ -28,9 +28,9 @@ body{background:linear-gradient(180deg,#2a1748,#0a1a33 70%)}
 </style>
 </head>
 <body>
-<div class="top"><img src="img/nouri_magnify.png" alt=""><div class="t">بيت السلامة 360</div><span class="pill" style="background:#8a5cd6;color:#fff">المسار الثالث · إثراء</span></div>
+<div class="top"><img src="nouri_magnify.png" alt=""><div class="t">بيت السلامة 360</div><span class="pill" style="background:#8a5cd6;color:#fff">المسار الثالث · إثراء</span></div>
 <div class="wrap">
-  <div class="hero" style="min-height:210px"><img src="img/scene_path3.jpg" alt="نوري مفتش سلامة في مجلس بحريني"><div class="in">
+  <div class="hero" style="min-height:210px"><img src="scene_path3.jpg" alt="نوري مفتش سلامة في مجلس بحريني"><div class="in">
     <h1>بيت السلامة 360</h1><p>أنت اليوم «مفتش كهرباء» مع نوري في بيت بحريني. دُر حولك 360 درجة، واكتشف ست نقاط مضيئة، ثم حلّ «تحدّي المهندس»: أضئ مصباحين ببطارية واحدة!</p></div></div>
   <div class="card" style="padding:14px 18px">
     <b>ما سأتعلمه هنا (محتوى إثرائي جديد):</b>
@@ -39,14 +39,14 @@ body{background:linear-gradient(180deg,#2a1748,#0a1a33 70%)}
       <tr><td>إ2</td><td>أفسّر لماذا يتشابه ضوء البرق وضوء المصباح</td><td>أنظر وأتساءل ص118</td></tr>
       <tr><td>إ3</td><td>أتّبع قواعد السلامة مع الكهرباء في البيت</td><td>العلوم والصحة ص125</td></tr></table>
   </div>
-  <div id="mission"><img src="img/nouri_magnify.png" alt=""><div id="mtext"><b>المهمة 1:</b> اسحب الصورة بإصبعك لتدور في المجلس، والمس النقاط المضيئة الست.</div></div>
+  <div id="mission"><img src="nouri_magnify.png" alt=""><div id="mtext"><b>المهمة 1:</b> اسحب الصورة بإصبعك لتدور في المجلس، والمس النقاط المضيئة الست.</div></div>
   <div id="pano"><span id="count">اكتشفت 0 من 6</span><button class="btn ghost" id="gyro" type="button" hidden>📱 حرّك الجوال</button></div>
   <div class="card" id="panel" hidden></div>
   <div class="card teacher"><b>دور المعلم (حل المشكلات):</b> يقدّم المشكلة الحقيقية: «بعد العاصفة نريد أن نتأكد أن بيت نوري آمن، ونضيء غرفتين ببطارية واحدة». يتابع اكتشاف النقاط، ويطرح أسئلة سابرة: «لماذا هذا خطر؟ ما الدليل؟»، ويطلب من التلاميذ مقارنة طرائقهم في إضاءة المصباحين وعرضها على زملائهم.</div>
 </div>
 <div class="overlay" id="ov"><div class="card pop" id="ovc" style="text-align:right"></div></div>
-<script src="js/data.js"></script>
-<script src="js/nouri.js"></script>
+<script src="data.js"></script>
+<script src="nouri.js"></script>
 <script type="module">
 import * as THREE from 'three';
 const N = window.NOURI, $ = s => document.querySelector(s);
@@ -58,7 +58,7 @@ box.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(75, box.clientWidth / box.clientHeight, 0.1, 100);
 const geo = new THREE.SphereGeometry(10, 64, 40); geo.scale(-1, 1, 1);
-const tex = new THREE.TextureLoader().load('img/pano_house.jpg'); tex.colorSpace = THREE.SRGBColorSpace;
+const tex = new THREE.TextureLoader().load('pano_house.jpg'); tex.colorSpace = THREE.SRGBColorSpace;
 scene.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex })));
 /* النقاط المضيئة: (u,v) موقعها في الصورة البانورامية */
 const H = [
@@ -140,7 +140,7 @@ function challenge() {
   const nodes = { P: [470, 300], M: [130, 300], A1: [390, 112], A2: [350, 112], B1: [250, 112], B2: [210, 112] };
   const wires = [['P', 'A1'], ['A2', 'B1'], ['B2', 'M'], ['A2', 'M'], ['P', 'B1']];
   const on = wires.map(() => false); const found = new Set();
-  p.innerHTML = `<div class="nouri-say"><img src="img/nouri_wires.png" alt=""><div class="bubble">المس كل سلك رمادي لتصله (يصبح ملوّنًا)، والمسه مرة أخرى لتفصله. يضيء المصباح عندما تمر فيه الكهرباء في طريق كاملة من البطارية وإليها.</div></div>
+  p.innerHTML = `<div class="nouri-say"><img src="nouri_wires.png" alt=""><div class="bubble">المس كل سلك رمادي لتصله (يصبح ملوّنًا)، والمسه مرة أخرى لتفصله. يضيء المصباح عندما تمر فيه الكهرباء في طريق كاملة من البطارية وإليها.</div></div>
     <svg id="two" viewBox="0 0 600 360"><rect width="600" height="360" rx="20" fill="#f6f2ff"/>
       ${[['A', 370], ['B', 230]].map(([n, x]) => `<g><circle id="h${n}" cx="${x}" cy="70" r="44" fill="#ffe27a" opacity="0"/><circle id="g${n}" cx="${x}" cy="70" r="30" fill="#eef2f7" stroke="#9aa4b2" stroke-width="3"/><rect x="${x - 22}" y="96" width="44" height="16" rx="4" fill="#9aa4b2"/><text x="${x}" y="24" text-anchor="middle" font-size="17" font-weight="800" fill="#4c1d95">المصباح ${n === 'A' ? '1' : '2'}</text></g>`).join('')}
       <rect x="150" y="280" width="300" height="44" rx="10" fill="#222c3c"/><rect x="380" y="280" width="70" height="44" rx="10" fill="#d9a33a"/>
@@ -187,7 +187,7 @@ function quiz() {
   const p = $('#panel'); p.innerHTML = '<div id="q"></div>'; p.scrollIntoView({ behavior: 'smooth' });
   N.quizRunner($('#q'), N.quiz.high, { label: 'تحدّي الخبراء', done: s => {
     const pass = s >= 4; N.store.set('quiz_high', { score: s, pass });
-    p.innerHTML = `<div style="text-align:center"><img src="img/${pass ? 'nouri_celebrate' : 'nouri_think'}.png" alt="" style="height:170px;margin:0 auto"><h2 style="font-size:32px">${s} من 5</h2>
+    p.innerHTML = `<div style="text-align:center"><img src="${pass ? 'nouri_celebrate' : 'nouri_think'}.png" alt="" style="height:170px;margin:0 auto"><h2 style="font-size:32px">${s} من 5</h2>
       ${pass ? '<span class="badge">🏅 شارة مفتش السلامة</span><p>أحسنت يا خبير! الآن ساعد نوري في غرفة طوارئ المنامة.</p><a class="btn" href="lab.html">إلى غرفة الطوارئ (واجهة الهدف) ←</a>' : '<p>تحتاج إلى 4 إجابات صحيحة. راجع بطاقات النقاط مع زميلك، ثم أعد التحدي.</p><button class="btn" type="button" onclick="location.reload()">أعد الجولة</button>'}
       <div class="row" style="justify-content:center;margin-top:12px"><a class="btn ghost" href="kit.html">صندوق العُدّة</a><a class="btn ghost" href="station.html">محطة التيار</a><a class="btn ghost" href="index.html">مركز نوري</a></div></div>`;
     pass ? N.sfx.win() : N.sfx.no();

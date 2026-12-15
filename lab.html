@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="img/nouri_wave.png">
+<link rel="icon" href="nouri_wave.png">
 <title>غرفة طوارئ المنامة — واجهة الهدف (واقع معزز)</title>
-<link rel="stylesheet" href="css/nouri.css">
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<link rel="stylesheet" href="nouri.css">
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <style>
 :root{--accent:#ffc83d}
 body{background:linear-gradient(180deg,#0b1d3f,#050c1c 75%)}
@@ -15,7 +15,7 @@ body{background:linear-gradient(180deg,#0b1d3f,#050c1c 75%)}
 #arbtn{position:absolute;top:10px;left:10px}
 #bulbst{white-space:nowrap;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:#fff;border-radius:99px;padding:8px 18px;font-weight:800;font-size:20px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 #bulbst.on{display:block;background:#ffc83d}#bulbst.off{display:block;background:#e9eef6}
-#city{position:absolute;top:10px;right:10px;background:rgba(10,26,51,.85);color:#fff;border-radius:99px;padding:6px 14px;font-weight:800}
+#city{position:absolute;top:62px;left:10px;background:rgba(10,26,51,.85);color:#fff;border-radius:99px;padding:6px 14px;font-weight:800}
 #mission{background:#fff;border-radius:18px;padding:10px 14px;font-weight:700;display:flex;gap:10px;align-items:center;margin-bottom:10px}
 #mission img{width:54px;flex:none}
 #ask{display:none}
@@ -34,13 +34,13 @@ body{background:linear-gradient(180deg,#0b1d3f,#050c1c 75%)}
 </style>
 </head>
 <body>
-<div class="top"><img src="img/nouri_thumbs.png" alt=""><div class="t">غرفة طوارئ المنامة</div><span class="pill">واجهة الهدف · WebAR</span></div>
+<div class="top"><img src="nouri_thumbs.png" alt=""><div class="t">غرفة طوارئ المنامة</div><span class="pill">واجهة الهدف · WebAR</span></div>
 <div class="wrap">
-  <div class="hero" style="min-height:230px"><img src="img/scene_goal.jpg" alt="نوري في غرفة الطوارئ ومعه ملعقة يختبرها في الدائرة"><div class="in">
+  <div class="hero" style="min-height:230px"><img src="scene_goal.jpg" alt="نوري في غرفة الطوارئ ومعه ملعقة يختبرها في الدائرة"><div class="in">
     <h1>أعد أضواء المنامة!</h1>
     <p>العاصفة أطفأت أضواء المدينة، وأسلاك المحطة تحتاج إلى مواد تسمح للتيار بالمرور. اختبر ثماني مواد في الدائرة على طاولتك، وصنّفها: موصلة أم عازلة؟ وكل مادة موصلة تضيء حيًّا من أحياء المنامة.</p></div></div>
   <div class="card" style="padding:14px 18px"><b>🎯 الهدف التعليمي:</b> <span id="obj"></span></div>
-  <div id="mission"><img src="img/nouri_point.png" alt=""><div id="mtext"><b>الخطوة 1:</b> المس مادة من الصينية (في المشهد أو تحت المشهد) لتضعها في فجوة الدائرة، وراقب المصباح.</div></div>
+  <div id="mission"><img src="nouri_point.png" alt=""><div id="mtext"><b>الخطوة 1:</b> المس مادة من الصينية (في المشهد أو تحت المشهد) لتضعها في فجوة الدائرة، وراقب المصباح.</div></div>
   <div id="view"><button class="btn" id="arbtn" type="button" hidden>📷 ضع الغرفة على طاولتك (AR)</button><span id="bulbst" class="pop"></span><span id="city">أحياء مضيئة: 0 من 4</span></div>
   <div class="tray" id="tray"></div>
   <div class="card pop" id="ask"></div>
@@ -49,10 +49,10 @@ body{background:linear-gradient(180deg,#0b1d3f,#050c1c 75%)}
   <div class="card" id="end" hidden></div>
   <div class="card teacher"><b>دور المعلم (التعلم بالتجريب في ثنائيات):</b> يعرض الهدف وفجوة الدائرة على الشاشة، وينمذج المادة الأولى بصوت مرتفع: «وضعت الملعقة… أضاء المصباح، إذن يمرّ التيار خلالها، فهي موصلة». يوزّع الأدوار: «المجرّب» يضع المادة، و«المهندس» يصنّف ويذكر السبب، ثم يتبادلان. يتجوّل ويسأل: «ما دليلك؟»، ويناقش في الختام تعريفَي المواد الموصلة والعازلة (ص124).</div>
 </div>
-<script src="js/data.js"></script>
-<script src="js/nouri.js"></script>
+<script src="data.js"></script>
+<script src="nouri.js"></script>
 <script type="module">
-import { makeStage, buildCircuit, picture, label, THREE } from './js/circuit3d.js';
+import { makeStage, buildCircuit, picture, label, THREE } from './circuit3d.js';
 const N = window.NOURI, $ = s => document.querySelector(s);
 $('#obj').textContent = N.objective;
 const stage = makeStage($('#view'), { bg: 0x0b1a36, onPlaced: () => say('الغرفة الآن على طاولتك. المس مادة لتختبرها.') });
@@ -85,7 +85,7 @@ function drawCity() {
 drawCity();
 /* الصينية: ثماني مواد كصور واقفة */
 const items = N.materials.map((m, k) => {
-  const sp = picture('img/' + m.img, 0.06);
+  const sp = picture('' + m.img, 0.06);
   const home = new THREE.Vector3(-0.21 + (k % 4) * 0.035 * 1.15, 0.04, 0.02 + Math.floor(k / 4) * 0.07);
   home.set(0.15 + (k % 2) * 0.07, 0.035, -0.06 + Math.floor(k / 2) * 0.065);
   sp.position.copy(home); sp.userData.pick = 'm' + k; sp.userData.home = home; C.group.add(sp); stage.pickables.push(sp);
@@ -117,7 +117,7 @@ function test(k) {
 function ask(it) {
   $('#mtext').innerHTML = `<b>الخطوة 2:</b> ${it.cond ? 'أضاء المصباح! 💡' : 'لم يضئ المصباح.'} صنّف «${it.name}» واختر السبب.`;
   const a = $('#ask'); a.className = 'card show pop';
-  a.innerHTML = `<div class="row"><img src="img/${it.img}" alt="" style="height:70px"><div><h2 style="font-size:24px">${it.name}</h2><span class="tag">المادة: ${it.mat}</span> <span class="tag">${it.cond ? '💡 أضاء المصباح' : '⚫ لم يضئ المصباح'}</span></div></div>
+  a.innerHTML = `<div class="row"><img src="${it.img}" alt="" style="height:70px"><div><h2 style="font-size:24px">${it.name}</h2><span class="tag">المادة: ${it.mat}</span> <span class="tag">${it.cond ? '💡 أضاء المصباح' : '⚫ لم يضئ المصباح'}</span></div></div>
     <p style="margin:10px 0 0"><b>1) هل «${it.name}» مادة موصلة أم عازلة؟</b></p>
     <div class="choice" id="c1"><button class="opt" data-v="1" type="button">⚡ موصلة</button><button class="opt" data-v="0" type="button">🛡️ عازلة</button></div>
     <p style="margin:12px 0 0"><b>2) لماذا؟</b></p>
@@ -144,11 +144,11 @@ function ask(it) {
 }
 function record(it) {
   const tr = document.createElement('tr');
-  tr.innerHTML = `<td><div class="row" style="gap:6px"><img src="img/${it.img}" alt="">${it.name}</div></td><td>${it.cond ? '💡 نعم' : '⚫ لا'}</td><td class="${it.cond ? 'yes' : 'no'}">${it.cond ? 'موصلة' : 'عازلة'}</td><td style="font-size:14px">${it.cond ? 'يمرّ التيار خلالها' : 'لا يمرّ التيار خلالها'}</td>`;
+  tr.innerHTML = `<td><div class="row" style="gap:6px"><img src="${it.img}" alt="">${it.name}</div></td><td>${it.cond ? '💡 نعم' : '⚫ لا'}</td><td class="${it.cond ? 'yes' : 'no'}">${it.cond ? 'موصلة' : 'عازلة'}</td><td style="font-size:14px">${it.cond ? 'يمرّ التيار خلالها' : 'لا يمرّ التيار خلالها'}</td>`;
   $('#log').appendChild(tr);
 }
 function drawTray() {
-  $('#tray').innerHTML = items.map(it => `<button type="button" data-k="${it.k}" class="${it.done ? 'done' : ''}"><img src="img/${it.img}" alt="">${it.name}${it.done ? ' ✓' : ''}</button>`).join('');
+  $('#tray').innerHTML = items.map(it => `<button type="button" data-k="${it.k}" class="${it.done ? 'done' : ''}"><img src="${it.img}" alt="">${it.name}${it.done ? ' ✓' : ''}</button>`).join('');
   document.querySelectorAll('#tray button').forEach(b => b.onclick = () => test(+b.dataset.k));
 }
 drawTray();
@@ -157,7 +157,7 @@ function finish() {
   N.sfx.win(); N.speak('أحسنت! عادت الأضواء إلى المنامة.');
   $('#mtext').innerHTML = '<b>🎉 عادت الأضواء إلى المنامة!</b> اقرأ ما اكتشفته، ثم انتقل إلى بطاقة المهندس (تقييم الهدف).';
   const e = $('#end'); e.hidden = false;
-  e.innerHTML = `<div class="nouri-say"><img src="img/nouri_celebrate.png" alt=""><div class="bubble"><b>ماذا اكتشفنا؟ (ص124)</b><br>
+  e.innerHTML = `<div class="nouri-say"><img src="nouri_celebrate.png" alt=""><div class="bubble"><b>ماذا اكتشفنا؟ (ص124)</b><br>
     <b class="yes">المواد الموصلة</b> تسمح للتيار الكهربائي بالمرور خلالها بسهولة، ومنها: النحاس والألومنيوم والحديد.<br>
     <b class="no">المواد العازلة</b> لا تسمح للتيار الكهربائي بالمرور خلالها، ومنها: البلاستيك والزجاج والمطاط.</div></div>
     <p class="small">فكّر: لماذا تُصنع أسلاك الكهرباء في بيتك من النحاس وتُغطّى بالبلاستيك؟</p>

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="img/nouri_wave.png">
+<link rel="icon" href="nouri_wave.png">
 <title>بطاقة المهندس — تقييم الهدف</title>
-<link rel="stylesheet" href="css/nouri.css">
+<link rel="stylesheet" href="nouri.css">
 <style>
 body{background:linear-gradient(180deg,#0b1d3f,#050c1c 75%)}
 #timer{color:#0a1a33;font-family:Taj;font-weight:800;font-size:28px;background:#fff;border-radius:16px;padding:4px 16px;min-width:110px;text-align:center}
@@ -25,10 +25,10 @@ body{background:linear-gradient(180deg,#0b1d3f,#050c1c 75%)}
 </style>
 </head>
 <body>
-<div class="top"><img src="img/nouri_clipboard.png" alt=""><div class="t">بطاقة المهندس</div><span id="timer">10:00</span></div>
+<div class="top"><img src="nouri_clipboard.png" alt=""><div class="t">بطاقة المهندس</div><span id="timer">10:00</span></div>
 <div class="wrap">
   <div id="start" class="card" style="text-align:center">
-    <img src="img/nouri_clipboard.png" alt="" style="height:170px;margin:0 auto">
+    <img src="nouri_clipboard.png" alt="" style="height:170px;margin:0 auto">
     <h1 style="font-size:34px">بطاقة المهندس</h1>
     <p>لقد اختبرت المواد الثماني في دائرة غرفة الطوارئ. الآن صنّف كل مادة: <b>موصلة</b> أم <b>عازلة</b>؟ واختر <b>السبب</b>.</p>
     <div class="card" style="background:#f4f7fc;box-shadow:none;text-align:right">
@@ -45,8 +45,8 @@ body{background:linear-gradient(180deg,#0b1d3f,#050c1c 75%)}
   <div id="out" hidden></div>
   <div class="card teacher noprint"><b>دور المعلم (التقويم الختامي للهدف):</b> يوضّح معيار النجاح (7 من 8 خلال 10 دقائق)، ولا يقدّم تلميحات أثناء التقييم. بعد انتهاء الوقت يجمع النتائج من «نسخ النتيجة للمعلم»، ويصنّف التلاميذ: متقن (8/8)، متمكن (7/8)، يحتاج إلى دعم (6 فأقل). يعيد التلميذ الذي يحتاج إلى دعم إلى «صندوق عُدّة نوري» مع تجربة عملية بمواد حقيقية.</div>
 </div>
-<script src="js/data.js"></script>
-<script src="js/nouri.js"></script>
+<script src="data.js"></script>
+<script src="nouri.js"></script>
 <script>
 const N = window.NOURI, $ = s => document.querySelector(s);
 $('#obj').textContent = N.objective;
@@ -63,7 +63,7 @@ function show() {
   const m = N.materials[order[idx]]; $('#bar').style.width = (idx / 8 * 100) + '%';
   const rs = [0, 1, 2].sort(() => Math.random() - .5);
   $('#q').innerHTML = `<div class="row" style="justify-content:space-between"><span class="tag">المادة ${idx + 1} من 8</span><button class="speak" type="button" id="sp">🔊</button></div>
-    <div class="mat"><img src="img/${m.img}" alt="${m.name}"><h2 style="font-size:30px">${m.name}</h2></div>
+    <div class="mat"><img src="${m.img}" alt="${m.name}"><h2 style="font-size:30px">${m.name}</h2></div>
     <p style="margin:8px 0 0"><b>1) التصنيف:</b></p>
     <div class="choice" id="c1"><button class="opt" data-v="1" type="button">⚡ موصلة</button><button class="opt" data-v="0" type="button">🛡️ عازلة</button></div>
     <p style="margin:12px 0 0"><b>2) السبب:</b></p>
@@ -86,15 +86,15 @@ function finish(timeout) {
   const mm = Math.floor(used / 60), ss = used % 60;
   const report = `بطاقة المهندس — ${name}: ${score}/8 — ${rate} — الزمن ${mm}:${String(ss).padStart(2, '0')}${timeout ? ' (انتهى الوقت)' : ''}`;
   $('#out').hidden = false;
-  $('#out').innerHTML = `<div class="card pop" style="text-align:center"><img src="img/${pass ? 'nouri_celebrate' : 'nouri_sad'}.png" alt="" style="height:160px;margin:0 auto">
+  $('#out').innerHTML = `<div class="card pop" style="text-align:center"><img src="${pass ? 'nouri_celebrate' : 'nouri_sad'}.png" alt="" style="height:160px;margin:0 auto">
     <div class="big" style="font-family:Taj;font-weight:800;font-size:56px">${score} من 8</div>
     <span class="badge" style="background:${score === 8 ? '#1fb27a' : score === 7 ? '#14a7b8' : '#ff8a1f'}">${rate}</span>
     <p>${timeout ? '⏱️ انتهى الوقت. ' : ''}الزمن المستغرق: ${mm} دقيقة و${ss} ثانية.</p>
     <p>${pass ? 'أحسنت! حققت الهدف: صنّفت المواد إلى موصلة وعازلة مع ذكر السبب.' : 'تحتاج إلى 7 مواد صحيحة. راجع «صندوق عُدّة نوري» ثم أعد غرفة الطوارئ.'}</p></div>
   <div class="card"><h2 style="font-size:22px">مراجعة إجاباتي</h2><table class="res"><tr><th>المادة</th><th>تصنيفي</th><th>السبب</th><th>الصحيح</th></tr>
-    ${rows.map(({ m, r, okC, okW }) => `<tr><td><div class="row" style="gap:6px"><img src="img/${m.img}" alt="">${m.name}</div></td>
+    ${rows.map(({ m, r, okC, okW }) => `<tr><td><div class="row" style="gap:6px"><img src="${m.img}" alt="">${m.name}</div></td>
       <td>${r ? (r.cls ? 'موصلة' : 'عازلة') : '—'} ${okC ? '✅' : '❌'}</td><td>${okW ? '✅' : '❌'}</td><td style="font-weight:800;color:${m.cond ? '#0b7a50' : '#b42318'}">${m.cond ? 'موصلة' : 'عازلة'}</td></tr>`).join('')}</table></div>
-  ${pass ? `<div class="cert pop"><img src="img/nouri_thumbs.png" alt="" style="height:110px;margin:0 auto"><h2>شهادة مهندس المنامة</h2>
+  ${pass ? `<div class="cert pop"><img src="nouri_thumbs.png" alt="" style="height:110px;margin:0 auto"><h2>شهادة مهندس المنامة</h2>
     <p>يشهد نوري أن المهندس/ـة</p><div class="nm">${N.esc(name)}</div>
     <p>أعاد أضواء المنامة وصنّف المواد الموصلة والعازلة بدرجة <b>${score} من 8</b> — <b>${rate}</b></p>
     <p class="small">${new Date().toLocaleDateString('ar-BH-u-nu-latn')}</p></div>` : ''}

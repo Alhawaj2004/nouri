@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="img/nouri_wave.png">
+<link rel="icon" href="nouri_wave.png">
 <title>صندوق عُدّة نوري — المسار الأول</title>
-<link rel="stylesheet" href="css/nouri.css">
+<link rel="stylesheet" href="nouri.css">
 <style>
 :root{--accent:#ffb347;--path:#e8822a}
 body{background:linear-gradient(180deg,#3a2414,#1d140c 70%)}
@@ -27,9 +27,9 @@ body{background:linear-gradient(180deg,#3a2414,#1d140c 70%)}
 </style>
 </head>
 <body>
-<div class="top"><img src="img/nouri_battery.png" alt=""><div class="t">صندوق عُدّة نوري</div><span class="pill" style="background:#e8822a;color:#fff">المسار الأول · أقل من 25</span></div>
+<div class="top"><img src="nouri_battery.png" alt=""><div class="t">صندوق عُدّة نوري</div><span class="pill" style="background:#e8822a;color:#fff">المسار الأول · أقل من 25</span></div>
 <div class="wrap">
-  <div class="hero"><img src="img/scene_path1.jpg" alt="نوري يخرج بطارية من صندوق العدة"><div class="in">
+  <div class="hero"><img src="scene_path1.jpg" alt="نوري يخرج بطارية من صندوق العدة"><div class="in">
     <h1>صندوق عُدّة نوري</h1>
     <p>في صندوقي أربعة أدراج. افتح كل درج والعب، واجمع النجوم لتحصل على شارة «متدرّب العُدّة». هكذا نجهّز الأدوات التي نحتاجها لإعادة أضواء المنامة.</p>
   </div></div>
@@ -38,8 +38,8 @@ body{background:linear-gradient(180deg,#3a2414,#1d140c 70%)}
   <div class="card teacher"><b>دور المعلم في هذا المسار:</b> يجلس مع مجموعة الصندوق لأنها الأحوج إلى الدعم، وينمذج الدرج الأول بصوت مرتفع (أنا أعمل، ثم نعمل معًا، ثم تعمل وحدك)، ويُري التلاميذ بطارية ومصباحًا وأسلاكًا حقيقية من نشاط «أستكشف» ص119، ويقدّم تلميحًا بدل الإجابة لمن يتعثّر.</div>
 </div>
 <div class="overlay" id="ov"><div class="card pop" id="ovc"></div></div>
-<script src="js/data.js"></script>
-<script src="js/nouri.js"></script>
+<script src="data.js"></script>
+<script src="nouri.js"></script>
 <script>
 {
   const N = window.NOURI, $ = s => document.querySelector(s);
@@ -57,14 +57,14 @@ body{background:linear-gradient(180deg,#3a2414,#1d140c 70%)}
     document.querySelectorAll('.lv').forEach(b => b.onclick = () => { cur = +b.dataset.k; open(); });
   }
   function head(title, say, img) {
-    return `<div class="nouri-say"><img src="img/${img || 'nouri_point.png'}" alt=""><div class="bubble"><b>${title}</b><br>${say} <button class="speak" type="button" id="say">🔊</button></div></div>`;
+    return `<div class="nouri-say"><img src="${img || 'nouri_point.png'}" alt=""><div class="bubble"><b>${title}</b><br>${say} <button class="speak" type="button" id="say">🔊</button></div></div>`;
   }
   function bindSay(t) { const b = $('#say'); if (b) b.onclick = () => N.speak(t); }
   function open() { drawLevels(); L[cur].run(); window.scrollTo({ top: $('#levels').offsetTop - 70, behavior: 'smooth' }); }
   function finishLevel() {
     done[cur] = true; N.sfx.win();
     const nxt = done.indexOf(false);
-    $('#ovc').innerHTML = `<img src="img/nouri_thumbs.png" alt="" style="height:150px;margin:0 auto"><h2 style="font-size:30px">أحسنت! ⭐</h2><p>أنهيت درج «${L[cur].t}».</p><button class="btn" id="ovb" type="button">${nxt < 0 ? 'إلى تقييم المسار ←' : 'الدرج التالي ←'}</button>`;
+    $('#ovc').innerHTML = `<img src="nouri_thumbs.png" alt="" style="height:150px;margin:0 auto"><h2 style="font-size:30px">أحسنت! ⭐</h2><p>أنهيت درج «${L[cur].t}».</p><button class="btn" id="ovb" type="button">${nxt < 0 ? 'إلى تقييم المسار ←' : 'الدرج التالي ←'}</button>`;
     $('#ov').classList.add('show');
     $('#ovb').onclick = () => { $('#ov').classList.remove('show'); if (nxt < 0) quiz(); else { cur = nxt; open(); } };
   }
@@ -97,7 +97,7 @@ body{background:linear-gradient(180deg,#3a2414,#1d140c 70%)}
     const tasks = [{ q: 'المس السلك.', a: 'w' }, { q: 'المس مصدر الكهرباء.', a: 'b' }, { q: 'المس الأداة التي تحوّل الكهرباء إلى ضوء.', a: 'l' }];
     let seen = new Set(), t = -1;
     $('#stage').innerHTML = head('الدرج 2: تعرّف على عُدّتي', say, 'nouri_battery.png') +
-      `<div class="parts">${parts.map(p => `<button class="part" type="button" data-k="${p.k}"><img src="img/${p.img}" alt=""><span>${p.name}</span></button>`).join('')}</div>
+      `<div class="parts">${parts.map(p => `<button class="part" type="button" data-k="${p.k}"><img src="${p.img}" alt=""><span>${p.name}</span></button>`).join('')}</div>
        <div class="card" style="background:#fffaf2;margin-top:12px" id="task"><b id="tq">المس الأدوات الثلاث أولًا لتتعرّف عليها.</b></div><div class="fb" id="fb2"></div>`;
     bindSay(say);
     const fb = $('#fb2');
@@ -214,7 +214,7 @@ body{background:linear-gradient(180deg,#3a2414,#1d140c 70%)}
     N.quizRunner($('#q'), N.quiz.low, {
       label: 'تقييم المسار', done: (s) => {
         const pass = s >= 4; N.store.set('quiz_low', { score: s, pass });
-        $('#stage').innerHTML = `<div style="text-align:center"><img src="img/${pass ? 'nouri_celebrate' : 'nouri_think'}.png" alt="" style="height:170px;margin:0 auto">
+        $('#stage').innerHTML = `<div style="text-align:center"><img src="${pass ? 'nouri_celebrate' : 'nouri_think'}.png" alt="" style="height:170px;margin:0 auto">
           <h2 style="font-size:32px">${s} من 5</h2>
           ${pass ? '<span class="badge">🏅 شارة متدرّب العُدّة</span><p>أصبحت جاهزًا! انطلق إلى غرفة طوارئ المنامة لتعيد الأضواء.</p><a class="btn" href="lab.html">إلى غرفة الطوارئ (واجهة الهدف) ←</a>'
             : '<p>تحتاج إلى 4 إجابات صحيحة. افتح الأدراج مرة أخرى مع معلمك، ثم أعد التقييم.</p><button class="btn" type="button" onclick="location.reload()">أعد الأدراج</button>'}

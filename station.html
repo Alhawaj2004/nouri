@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="img/nouri_wave.png">
+<link rel="icon" href="nouri_wave.png">
 <title>محطة التيار — المسار الثاني (واقع معزز)</title>
-<link rel="stylesheet" href="css/nouri.css">
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<link rel="stylesheet" href="nouri.css">
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <style>
 :root{--accent:#5fe0f0;--path:#14a7b8}
 body{background:linear-gradient(180deg,#06303a,#0a1a33 70%)}
@@ -27,12 +27,12 @@ body{background:linear-gradient(180deg,#06303a,#0a1a33 70%)}
 </style>
 </head>
 <body>
-<div class="top"><img src="img/nouri_point.png" alt=""><div class="t">محطة التيار</div><span class="pill" style="background:#14a7b8;color:#fff">المسار الثاني · من 25 إلى 75</span></div>
+<div class="top"><img src="nouri_point.png" alt=""><div class="t">محطة التيار</div><span class="pill" style="background:#14a7b8;color:#fff">المسار الثاني · من 25 إلى 75</span></div>
 <div class="wrap">
-  <div class="hero" style="min-height:210px"><img src="img/scene_path2.jpg" alt="نوري يشير إلى التيار يسري في الدائرة"><div class="in">
+  <div class="hero" style="min-height:210px"><img src="scene_path2.jpg" alt="نوري يشير إلى التيار يسري في الدائرة"><div class="in">
     <h1>محطة التيار</h1><p>في محطتي دائرة حقيقية على طاولتك بالواقع المعزز. أكملها، وتتبّع طريق الكهرباء، واكتشف ماذا تصنع الكهرباء في أجهزة بيتك.</p></div></div>
   <div class="steps" id="steps"></div>
-  <div id="mission"><img src="img/nouri_point.png" alt=""><div id="mtext">جارٍ تحميل المحطة…</div></div>
+  <div id="mission"><img src="nouri_point.png" alt=""><div id="mtext">جارٍ تحميل المحطة…</div></div>
   <div id="view">
     <button class="btn" id="arbtn" type="button" hidden>📷 ضع الدائرة على طاولتك (AR)</button>
   </div>
@@ -42,10 +42,10 @@ body{background:linear-gradient(180deg,#06303a,#0a1a33 70%)}
   <div class="card teacher"><b>دور المعلم في هذا المسار (الاستقصاء الموجّه في ثنائيات):</b> يطرح سؤال الاستقصاء «لماذا لا يضيء المصباح؟» ويطلب التوقع قبل التجربة، ويتأكد من عمل الكاميرا، ويسأل بعد كل مهمة: «من أين خرجت الكهرباء؟ وإلى أين عادت؟»، ويتابع الثنائيات ليشرح كل تلميذ لزميله قبل الضغط.</div>
 </div>
 <div class="overlay" id="ov"><div class="card pop" id="ovc"></div></div>
-<script src="js/data.js"></script>
-<script src="js/nouri.js"></script>
+<script src="data.js"></script>
+<script src="nouri.js"></script>
 <script type="module">
-import { makeStage, buildCircuit } from './js/circuit3d.js';
+import { makeStage, buildCircuit } from './circuit3d.js';
 const N = window.NOURI, $ = s => document.querySelector(s);
 const stage = makeStage($('#view'), { bg: 0x0e3442, onPlaced: () => say('ممتاز! الدائرة الآن على طاولتك.') });
 const C = buildCircuit(stage, 'free'); window._C = C; window._tap = n => stage._fire && stage._fire(n);
@@ -92,7 +92,7 @@ function next() {
 function energy() {
   mission('<b>المهمة 3:</b> انزل إلى «آلة الطاقة» تحت المحطة: ماذا تصنع الكهرباء في كل جهاز؟');
   const p = $('#panel'); p.hidden = false;
-  p.innerHTML = '<div class="nouri-say"><img src="img/nouri_think.png" alt=""><div class="bubble"><b>آلة الطاقة:</b> الكهرباء تتحوّل في الأجهزة إلى أشكال أخرى من الطاقة (ص122). ضع كل جهاز في صندوق الطاقة التي يحوّل الكهرباء إليها.</div></div><div id="s"></div>';
+  p.innerHTML = '<div class="nouri-say"><img src="nouri_think.png" alt=""><div class="bubble"><b>آلة الطاقة:</b> الكهرباء تتحوّل في الأجهزة إلى أشكال أخرى من الطاقة (ص122). ضع كل جهاز في صندوق الطاقة التي يحوّل الكهرباء إليها.</div></div><div id="s"></div>';
   N.sorter($('#s'), [
     { name: 'مصباح', img: 'i_bulb.png', bin: 'light', why: 'المصباح يحوّل الكهرباء إلى ضوء.' },
     { name: 'محمصة', img: 'i_toaster.png', bin: 'heat', why: 'المحمصة تحوّل الكهرباء إلى حرارة.' },
@@ -108,7 +108,7 @@ function energy() {
 function materials() {
   mission('<b>المهمة 4:</b> ما مادة هذا الشيء؟ افرز الأشياء تحت المحطة.');
   const p = $('#panel');
-  p.innerHTML = '<div class="nouri-say"><img src="img/nouri_magnify.png" alt=""><div class="bubble"><b>ما مادة هذا الشيء؟</b> ستحتاج هذه المهارة في غرفة الطوارئ. افرز الأشياء حسب مادتها.</div></div><div id="s"></div>';
+  p.innerHTML = '<div class="nouri-say"><img src="nouri_magnify.png" alt=""><div class="bubble"><b>ما مادة هذا الشيء؟</b> ستحتاج هذه المهارة في غرفة الطوارئ. افرز الأشياء حسب مادتها.</div></div><div id="s"></div>';
   N.sorter($('#s'), [
     { name: 'ملعقة', img: 'm_spoon.png', bin: 'metal', why: 'معدن لامع.' }, { name: 'مسطرة', img: 'm_ruler.png', bin: 'plastic', why: 'بلاستيك.' },
     { name: 'كأس', img: 'm_glass.png', bin: 'glass', why: 'زجاج شفاف.' }, { name: 'ممحاة', img: 'm_eraser.png', bin: 'rubber', why: 'مطاط طري.' },
@@ -122,7 +122,7 @@ function quiz() {
   const p = $('#panel'); p.hidden = false; p.innerHTML = '<div id="q"></div>'; p.scrollIntoView({ behavior: 'smooth' });
   N.quizRunner($('#q'), N.quiz.mid, { label: 'تقييم المسار', done: s => {
     const pass = s >= 4; N.store.set('quiz_mid', { score: s, pass });
-    p.innerHTML = `<div style="text-align:center"><img src="img/${pass ? 'nouri_celebrate' : 'nouri_think'}.png" alt="" style="height:170px;margin:0 auto"><h2 style="font-size:32px">${s} من 5</h2>
+    p.innerHTML = `<div style="text-align:center"><img src="${pass ? 'nouri_celebrate' : 'nouri_think'}.png" alt="" style="height:170px;margin:0 auto"><h2 style="font-size:32px">${s} من 5</h2>
       ${pass ? '<span class="badge">🏅 شارة مهندس التيار</span><p>أنت جاهز لإعادة أضواء المنامة!</p><a class="btn" href="lab.html">إلى غرفة الطوارئ (واجهة الهدف) ←</a>' : '<p>تحتاج إلى 4 إجابات صحيحة. أعد المهام مع زميلك ومعلمك، ثم أعد التقييم.</p><button class="btn" type="button" onclick="location.reload()">أعد المحطة</button>'}
       <div class="row" style="justify-content:center;margin-top:12px"><a class="btn ghost" href="kit.html">صندوق العُدّة</a><a class="btn ghost" href="house.html">بيت السلامة 360</a><a class="btn ghost" href="index.html">مركز نوري</a></div></div>`;
     pass ? N.sfx.win() : N.sfx.no();
