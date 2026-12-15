@@ -22,8 +22,8 @@
 <div class="wrap">
   <div class="hero"><img src="scene_cover.jpg" alt="نوري في المنامة أثناء العاصفة"><div class="in">
     <h1>أهلًا! أنا نوري 💡</h1>
-    <p>العاصفة أطفأت أضواء المنامة. ابدأ باختبار «بوابة أكاديمية الطاقة»، فيختار لك مسارك المناسب، ثم ساعدني في غرفة الطوارئ.</p>
-    <a class="btn" href="test.html">ابدأ من بوابة الأكاديمية ←</a></div></div>
+    <p>العاصفة أطفأت أضواء المنامة. ابدأ باختبار «بوابة أكاديمية الطاقة» على Microsoft Forms، ثم ادخل باب مسارك حسب درجتك، ثم ساعدني في غرفة الطوارئ.</p>
+    <a class="btn" href="https://forms.cloud.microsoft/r/qKnqSUTC4M">ابدأ من بوابة الأكاديمية ←</a></div></div>
   <div class="card" style="padding:14px 18px"><b>🎯 الهدف:</b> <span id="obj"></span></div>
   <div class="grid" id="g"></div>
   <div class="card teacher"><b>للمعلم:</b> درس «الكهرباء» (الوحدة السادسة، الفصل 12، ص118–125). يعمل الموقع على الحاسوب والجهاز اللوحي والجوال؛ والواقع المعزز يعمل على أجهزة أندرويد التي تدعم WebXR، وفي الأجهزة الأخرى يظهر المشهد ثلاثي الأبعاد للتدوير باللمس. نتائج التلميذ تُحفظ في جهازه، وتُنسخ للمعلم من زر «نسخ النتيجة».</div>
@@ -36,7 +36,7 @@ const N = window.NOURI, S = N.store.get() || {}, st = k => S[k];
 document.querySelector('#obj').textContent = N.objective;
 const d = st('diag'), c = st('card');
 const doors = [
-  ['test.html', 'scene_diag.jpg', '#ffc83d', 'البداية: بوابة الأكاديمية', 'الاختبار التشخيصي: 20 سؤالًا يحدد مسارك.', d ? `✓ ${d.score} من 100` : ''],
+  ['https://forms.cloud.microsoft/r/qKnqSUTC4M', 'scene_diag.jpg', '#ffc83d', 'البداية: بوابة الأكاديمية', 'الاختبار التشخيصي على Microsoft Forms: 20 سؤالًا.', ''],
   ['kit.html', 'scene_path1.jpg', '#e8822a', 'المسار الأول: صندوق عُدّة نوري', 'لمن درجته أقل من 25: ألعاب وجوائز.', st('quiz_low') ? (st('quiz_low').pass ? '✓ اجتاز' : '↻') : ''],
   ['station.html', 'scene_path2.jpg', '#14a7b8', 'المسار الثاني: محطة التيار', 'لمن درجته من 25 إلى 75: واقع معزز.', st('quiz_mid') ? (st('quiz_mid').pass ? '✓ اجتاز' : '↻') : ''],
   ['house.html', 'scene_path3.jpg', '#8a5cd6', 'المسار الثالث: بيت السلامة 360', 'لمن درجته أكثر من 75: إثراء وجولة 360.', st('quiz_high') ? (st('quiz_high').pass ? '✓ اجتاز' : '↻') : ''],
