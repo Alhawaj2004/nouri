@@ -30,10 +30,10 @@ body{background:linear-gradient(180deg,#0b1d3f,#050c1c 75%)}
   <div id="start" class="card" style="text-align:center">
     <img src="nouri_clipboard.png" alt="" style="height:170px;margin:0 auto">
     <h1 style="font-size:34px">بطاقة المهندس</h1>
-    <p>لقد اختبرت المواد الثماني في دائرة غرفة الطوارئ. الآن ميّز كل مادة: <b>موصلة</b> أم <b>عازلة</b>؟ واختر <b>السبب</b>.</p>
+    <p>لقد اختبرت المواد الثماني في دائرة غرفة الطوارئ. الآن ميّز كل مادة: <b>موصلة</b> أم <b>عازلة</b>؟</p>
     <div class="card" style="background:#f4f7fc;box-shadow:none;text-align:right">
       <b>🎯 الهدف:</b> <span id="obj"></span><br>
-      <b>⏱️ الزمن:</b> 10 دقائق. &nbsp; <b>✅ النجاح:</b> 7 مواد صحيحة من 8 (الحكم والسبب معًا).
+      <b>⏱️ الزمن:</b> 10 دقائق. &nbsp; <b>✅ النجاح:</b> 7 مواد صحيحة من 8.
     </div>
     <label style="font-weight:700">اسمك: <input id="nm" style="font:inherit;padding:8px 12px;border-radius:12px;border:2px solid #dbe3ef;width:220px"></label>
     <div style="margin-top:14px"><button class="btn" id="go" type="button">ابدأ التقييم ←</button></div>
@@ -51,7 +51,6 @@ body{background:linear-gradient(180deg,#0b1d3f,#050c1c 75%)}
 const N = window.NOURI, $ = s => document.querySelector(s);
 $('#obj').textContent = N.objective;
 const prev = N.store.get().diag; if (prev && prev.name) $('#nm').value = prev.name;
-const R = [N.reasons.yes, N.reasons.no, 'لأنها لامعة أو ثقيلة'];
 const order = N.materials.map((m, i) => i).sort(() => Math.random() - .5);
 let idx = 0, left = 600, tick = null; const ans = [];
 $('#go').onclick = () => {
@@ -61,25 +60,22 @@ $('#go').onclick = () => {
 function draw() { const m = Math.floor(left / 60), s = left % 60; const t = $('#timer'); t.textContent = `${m}:${String(s).padStart(2, '0')}`; t.className = left <= 60 ? 'low' : ''; }
 function show() {
   const m = N.materials[order[idx]]; $('#bar').style.width = (idx / 8 * 100) + '%';
-  const rs = [0, 1, 2].sort(() => Math.random() - .5);
   $('#q').innerHTML = `<div class="row" style="justify-content:space-between"><span class="tag">المادة ${idx + 1} من 8</span><button class="speak" type="button" id="sp">🔊</button></div>
     <div class="mat"><img src="${m.img}" alt="${m.name}"><h2 style="font-size:30px">${m.name}</h2></div>
-    <p style="margin:8px 0 0"><b>1) موصلة أم عازلة؟</b></p>
+    <p style="margin:8px 0 0"><b>موصلة أم عازلة؟</b></p>
     <div class="choice" id="c1"><button class="opt" data-v="1" type="button">⚡ موصلة</button><button class="opt" data-v="0" type="button">🛡️ عازلة</button></div>
-    <p style="margin:12px 0 0"><b>2) السبب:</b></p>
-    <div class="choice3" id="c2">${rs.map(r => `<button class="opt" data-v="${r}" type="button">${R[r]}</button>`).join('')}</div>
     <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="nx" type="button" disabled>${idx < 7 ? 'التالي ←' : 'إنهاء ✓'}</button></div>`;
-  $('#sp').onclick = () => N.speak(m.name + '. هل هي موصلة أم عازلة؟ ولماذا؟');
-  let a = null, b = null;
-  const pick = (id, f) => document.querySelectorAll(id + ' .opt').forEach(x => x.onclick = () => { document.querySelectorAll(id + ' .opt').forEach(y => y.classList.remove('sel')); x.classList.add('sel'); f(+x.dataset.v); N.sfx.tap(); $('#nx').disabled = a === null || b === null; });
-  pick('#c1', v => a = v); pick('#c2', v => b = v);
-  $('#nx').onclick = () => { ans.push({ m, cls: a, why: b }); idx++; idx < 8 ? show() : finish(false); };
+  $('#sp').onclick = () => N.speak(m.name + '. هل هي موصلة أم عازلة؟');
+  let a = null;
+  const pick = (id, f) => document.querySelectorAll(id + ' .opt').forEach(x => x.onclick = () => { document.querySelectorAll(id + ' .opt').forEach(y => y.classList.remove('sel')); x.classList.add('sel'); f(+x.dataset.v); N.sfx.tap(); $('#nx').disabled = a === null; });
+  pick('#c1', v => a = v);
+  $('#nx').onclick = () => { ans.push({ m, cls: a }); idx++; idx < 8 ? show() : finish(false); };
 }
 function finish(timeout) {
   if (!tick) return; clearInterval(tick); tick = null;
   $('#run').hidden = true; $('#bar').style.width = '100%';
   const rows = N.materials.map(m => { const r = ans.find(x => x.m === m); const want = m.cond ? 1 : 0;
-    const okC = r && r.cls === want, okW = r && r.why === (m.cond ? 0 : 1); return { m, r, okC, okW, ok: okC && okW }; });
+    const okC = r && r.cls === want; return { m, r, okC, ok: okC }; });
   const score = rows.filter(r => r.ok).length, pass = score >= 7, used = 600 - left;
   const rate = N.rating(score), name = $('#nm').value.trim() || 'المهندس الصغير';
   N.store.set('card', { name, score, pass, rate, seconds: used, date: new Date().toISOString() });
@@ -90,10 +86,10 @@ function finish(timeout) {
     <div class="big" style="font-family:Taj;font-weight:800;font-size:56px">${score} من 8</div>
     <span class="badge" style="background:${score === 8 ? '#1fb27a' : score === 7 ? '#14a7b8' : '#ff8a1f'}">${rate}</span>
     <p>${timeout ? '⏱️ انتهى الوقت. ' : ''}الزمن المستغرق: ${mm} دقيقة و${ss} ثانية.</p>
-    <p>${pass ? 'أحسنت! حققت الهدف: ميّزت بين المواد الموصلة والعازلة مع ذكر السبب.' : 'تحتاج إلى 7 مواد صحيحة. راجع «صندوق عُدّة نوري» ثم أعد غرفة الطوارئ.'}</p></div>
-  <div class="card"><h2 style="font-size:22px">مراجعة إجاباتي</h2><table class="res"><tr><th>المادة</th><th>تصنيفي</th><th>السبب</th><th>الصحيح</th></tr>
-    ${rows.map(({ m, r, okC, okW }) => `<tr><td><div class="row" style="gap:6px"><img src="${m.img}" alt="">${m.name}</div></td>
-      <td>${r ? (r.cls ? 'موصلة' : 'عازلة') : '—'} ${okC ? '✅' : '❌'}</td><td>${okW ? '✅' : '❌'}</td><td style="font-weight:800;color:${m.cond ? '#0b7a50' : '#b42318'}">${m.cond ? 'موصلة' : 'عازلة'}</td></tr>`).join('')}</table></div>
+    <p>${pass ? 'أحسنت! حققت الهدف: ميّزت بين المواد الموصلة والعازلة.' : 'تحتاج إلى 7 مواد صحيحة. راجع «صندوق عُدّة نوري» ثم أعد غرفة الطوارئ.'}</p></div>
+  <div class="card"><h2 style="font-size:22px">مراجعة إجاباتي</h2><table class="res"><tr><th>المادة</th><th>إجابتي</th><th>الصحيح</th></tr>
+    ${rows.map(({ m, r, okC }) => `<tr><td><div class="row" style="gap:6px"><img src="${m.img}" alt="">${m.name}</div></td>
+      <td>${r ? (r.cls ? 'موصلة' : 'عازلة') : '—'} ${okC ? '✅' : '❌'}</td><td style="font-weight:800;color:${m.cond ? '#0b7a50' : '#b42318'}">${m.cond ? 'موصلة' : 'عازلة'}</td></tr>`).join('')}</table></div>
   ${pass ? `<div class="cert pop"><img src="nouri_thumbs.png" alt="" style="height:110px;margin:0 auto"><h2>شهادة مهندس المنامة</h2>
     <p>يشهد نوري أن المهندس/ـة</p><div class="nm">${N.esc(name)}</div>
     <p>أعاد أضواء المنامة وميّز بين المواد الموصلة والعازلة بدرجة <b>${score} من 8</b> — <b>${rate}</b></p>
