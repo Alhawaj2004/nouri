@@ -2,198 +2,647 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="nouri_wave.png">
-<title>بيت السلامة 360 — المسار الثالث (إثراء)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="nouri_magnify.png">
+<title>بيت السلامة 360 — لعبة المسار الثالث (إثراء)</title>
 <link rel="stylesheet" href="nouri.css">
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <style>
 :root{--accent:#c6a8ff;--path:#8a5cd6}
-body{background:linear-gradient(180deg,#2a1748,#0a1a33 70%)}
-#pano{position:relative;height:64vh;min-height:380px;border-radius:24px;overflow:hidden;touch-action:none;cursor:grab;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+html,body{height:100%;overflow:hidden;background:#05101f}
+#pano{position:fixed;inset:0;touch-action:none;cursor:grab}
 #pano canvas{display:block;width:100%;height:100%}
-.hs{position:absolute;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,var(--path) 31% 60%,rgba(138,92,214,.25) 61%);border:3px solid #fff;color:#fff;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 0 rgba(198,168,255,.8);animation:pulse 1.8s infinite}
-.hs.seen{background:radial-gradient(circle,#fff 0 30%,#1fb27a 31% 60%,rgba(31,178,122,.25) 61%);animation:none}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(198,168,255,.8)}100%{box-shadow:0 0 0 22px rgba(198,168,255,0)}}
-#count{position:absolute;top:10px;right:10px;background:rgba(10,26,51,.85);color:#fff;border-radius:99px;padding:6px 14px;font-weight:800}
-#gyro{position:absolute;top:10px;left:10px}
-#mission{background:#fff;border-radius:18px;padding:10px 14px;font-weight:700;display:flex;gap:10px;align-items:center;margin-bottom:10px}
-#mission img{width:54px;flex:none}
-#two{width:100%;max-width:600px;display:block;margin:0 auto}
-#two .w{cursor:pointer}
-.flow{stroke-dasharray:4 14;animation:flow .9s linear infinite}
+#spots{position:fixed;inset:0;pointer-events:none;z-index:5}
+.hs{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;padding:0}
+.hs .o{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;background:radial-gradient(circle,#fff 0 34%,var(--path) 35% 62%,rgba(138,92,214,.25) 63%);border:3px solid #fff;color:#fff;animation:pulse 1.6s infinite;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.hs .o span{filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.hs.q .o{background:radial-gradient(circle,#fff 0 34%,#ff8a1f 35% 62%,rgba(255,138,31,.25) 63%);font-size:26px;color:#14213d}
+.hs.ok .o{background:radial-gradient(circle,#fff 0 34%,#1fb27a 35% 62%,rgba(31,178,122,.25) 63%);animation:none}
+.hs.no .o{background:radial-gradient(circle,#fff 0 34%,#8a94a6 35% 62%,rgba(138,148,166,.25) 63%);animation:none;opacity:.75}
+.hs.door .o{background:radial-gradient(circle,#fff 0 34%,#ffc83d 35% 62%,rgba(255,200,61,.3) 63%);width:70px;height:70px;font-size:34px}
+.hs .lb{background:rgba(10,26,51,.88);color:#fff;border-radius:99px;padding:2px 12px;font-weight:800;font-size:15px;white-space:nowrap}
+.hs.door .lb{background:#ffc83d;color:#14213d;font-size:16px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.75)}100%{box-shadow:0 0 0 24px rgba(255,255,255,0)}}
+.shake{animation:shake .35s}
+#hud{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;gap:8px;align-items:center;padding:max(8px,env(safe-area-inset-top)) 10px 8px;background:linear-gradient(rgba(5,12,28,.85),rgba(5,12,28,0));pointer-events:none}
+#hud>*{pointer-events:auto}
+#rooms{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+.rm{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.14);color:#fff;border-radius:99px;padding:4px 10px;font-weight:800;font-size:14px;border:2px solid transparent;backdrop-filter:blur(4px)}
+.rm.cur{background:#ffc83d;color:#14213d}
+.rm.done{border-color:#1fb27a}
+.rm.lock{opacity:.55}
+.hb{background:rgba(255,255,255,.16);color:#fff;border-radius:99px;padding:4px 12px;font-weight:800;font-size:15px;min-height:36px;backdrop-filter:blur(4px)}
+#stars{background:#ffc83d;color:#14213d}
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:flex-end;gap:8px;padding:8px 10px max(10px,env(safe-area-inset-bottom));background:linear-gradient(rgba(5,12,28,0),rgba(5,12,28,.85) 45%)}
+#nimg{width:92px;flex:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));transition:transform .3s}
+#nimg.bounce{animation:pop .45s}
+.nb{flex:1;max-width:760px;background:#fff;border-radius:20px 20px 20px 6px;padding:10px 14px;box-shadow:0 6px 22px rgba(0,0,0,.35)}
+#ntext{font-weight:600;font-size:17px;line-height:1.55}
+#ntext b{color:#8a5cd6}
+.nbtns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.nbtns button{background:#f1ecfd;color:#4b2a8c;border-radius:12px;padding:6px 12px;font-weight:800;font-size:15px;min-height:40px}
+.nbtns button.hl{background:#ffc83d;color:#14213d}
+.garrow{position:fixed;top:50%;z-index:15;transform:translateY(-50%);display:none;flex-direction:column;align-items:center;gap:4px;color:#fff;font-weight:800;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+.garrow .a{width:62px;height:62px;border-radius:50%;background:#ffc83d;color:#14213d;display:flex;align-items:center;justify-content:center;font-size:34px;animation:nudge 1s infinite;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+#arR{right:10px}#arL{left:10px}
+#arR .a{--d:8px}#arL .a{--d:-8px}
+@keyframes nudge{50%{transform:translateX(var(--d))}}
+#banner{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .5s}
+#banner.show{opacity:1}
+#banner div{background:rgba(10,26,51,.88);color:#fff;border-radius:26px;padding:18px 30px;text-align:center;border:3px solid #ffc83d}
+#banner h1{color:#ffc83d;font-size:40px}
+#fade{position:fixed;inset:0;background:#05101f;z-index:25;opacity:0;pointer-events:none;transition:opacity .45s}
+#fade.on{opacity:1}
+.overlay{z-index:60}
+.overlay .card{max-height:calc(100vh - 32px);overflow:auto;text-align:right;max-width:680px}
+.sh-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.sh-h h2{font-size:28px;color:#4b2a8c}
+.xbtn{background:#eef2f9;border-radius:12px;padding:6px 14px;font-weight:800;min-height:40px}
+.board{width:100%;display:block;background:#f6f2ff;border-radius:18px;touch-action:manipulation;user-select:none}
+.term{cursor:pointer}
+.wire{cursor:pointer}
+.flow{stroke-dasharray:4 14;animation:flow .8s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-36}}
-.tbl{width:100%;border-collapse:collapse;font-size:16px}
-.tbl td,.tbl th{border-bottom:1px solid #eee;padding:8px;text-align:right}
+.mtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 14px}
+.mt{background:#f4f7fd;border:3px solid #dbe4f3;border-radius:16px;padding:8px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:16px}
+.mt img{height:64px;object-fit:contain}
+.mt.sel{border-color:#8a5cd6;background:#f1ecfd}
+.cert{border:6px double #ffc83d;border-radius:22px;padding:20px;text-align:center;background:linear-gradient(#fffdf5,#fff6dc)}
+.cert h2{font-size:34px;color:#b07a00}
+#intro .card{max-width:720px}
+#intro .hero{min-height:200px;margin-bottom:12px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl td,.tbl th{border-bottom:1px solid #eee;padding:6px;text-align:right}
+details summary{cursor:pointer;font-weight:800;color:#8a5cd6;margin:8px 0}
+.lvls{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}
+.lv{background:#f6f2ff;border-radius:14px;padding:8px 10px;font-size:15px}
+.lv b{display:block;color:#4b2a8c}
+@media (max-width:600px){#nimg{width:70px}#ntext{font-size:16px}.hs .o{width:52px;height:52px;font-size:24px}.rm{font-size:12px;padding:3px 8px}.sh-h h2{font-size:23px}#banner h1{font-size:30px}}
 </style>
 </head>
 <body>
-<div class="top"><img src="nouri_magnify.png" alt=""><div class="t">بيت السلامة 360</div><span class="pill" style="background:#8a5cd6;color:#fff">المسار الثالث · إثراء</span></div>
-<div class="wrap">
-  <div class="hero" style="min-height:210px"><img src="scene_path3.jpg" alt="نوري مفتش سلامة في مجلس بحريني"><div class="in">
-    <h1>بيت السلامة 360</h1><p>أنت اليوم «مفتش كهرباء» مع نوري في بيت بحريني. دُر حولك 360 درجة، واكتشف ست نقاط مضيئة، ثم حلّ «تحدّي المهندس»: أضئ مصباحين ببطارية واحدة!</p></div></div>
-  <div class="card" style="padding:14px 18px">
-    <b>ما سأتعلمه هنا (محتوى إثرائي جديد):</b>
-    <table class="tbl"><tr><th>الرمز</th><th>المحتوى الإثرائي</th><th>من الكتاب</th></tr>
-      <tr><td>إ1</td><td>أضيء مصباحين ببطارية واحدة بأكثر من طريقة</td><td>أستكشف أكثر ص119</td></tr>
-      <tr><td>إ2</td><td>أفسّر لماذا يتشابه ضوء البرق وضوء المصباح</td><td>أنظر وأتساءل ص118</td></tr>
-      <tr><td>إ3</td><td>أتّبع قواعد السلامة مع الكهرباء في البيت</td><td>العلوم والصحة ص125</td></tr></table>
-  </div>
-  <div id="mission"><img src="nouri_magnify.png" alt=""><div id="mtext"><b>المهمة 1:</b> اسحب الصورة بإصبعك لتدور في المجلس، والمس النقاط المضيئة الست.</div></div>
-  <div id="pano"><span id="count">اكتشفت 0 من 6</span><button class="btn ghost" id="gyro" type="button" hidden>📱 حرّك الجوال</button></div>
-  <div class="card" id="panel" hidden></div>
-  <div class="card teacher"><b>دور المعلم (حل المشكلات):</b> يقدّم المشكلة الحقيقية: «بعد العاصفة نريد أن نتأكد أن بيت نوري آمن، ونضيء غرفتين ببطارية واحدة». يتابع اكتشاف النقاط، ويطرح أسئلة سابرة: «لماذا هذا خطر؟ ما الدليل؟»، ويطلب من التلاميذ مقارنة طرائقهم في إضاءة المصباحين وعرضها على زملائهم.</div>
+<div id="pano"></div>
+<div id="spots"></div>
+<div id="hud">
+  <div id="rooms"></div>
+  <span class="hb" id="stars">⭐ 0</span>
+  <button class="hb" id="gyro" type="button" hidden title="حرّك الجوال لتدور">📱</button>
+  <button class="hb" id="menu" type="button" title="القائمة">☰</button>
 </div>
-<div class="overlay" id="ov"><div class="card pop" id="ovc" style="text-align:right"></div></div>
+<div class="garrow" id="arR"><div class="a">➜</div><span>استدر</span></div>
+<div class="garrow" id="arL"><div class="a">⬅</div><span>استدر</span></div>
+<div id="dock" hidden>
+  <img id="nimg" src="nouri_magnify.png" alt="نوري">
+  <div class="nb"><div id="ntext"></div>
+    <div class="nbtns"><button id="bHint" type="button">💡 تلميح</button><button id="bShow" type="button">👀 أرني أين</button><button id="bSay" type="button">🔊 اسمع</button></div>
+  </div>
+</div>
+<div id="banner"><div><small id="bsub"></small><h1 id="btitle"></h1><p id="bdesc" style="margin:4px 0 0"></p></div></div>
+<div id="fade"></div>
+<div class="overlay" id="sheet"><div class="card pop" id="sc"></div></div>
+
+<div class="overlay show" id="intro"><div class="card">
+  <div class="hero"><img src="scene_path3.jpg" alt="نوري مفتّش كهرباء"><div class="in">
+    <h1>بيت السلامة 360</h1><p>لعبة المسار الثالث (إثراء) — في بيت بحريني من بيوتنا اليوم</p></div></div>
+  <div class="nouri-say"><img src="nouri_wave.png" alt=""><div class="bubble">مرحبًا يا مهندس! أنا نوري 💡. عائلة بحرينية طلبت منّا أن نفحص كهرباء بيتها. سندور معًا في <b>أربع غرف</b>، وكل غرفة أصعب من التي قبلها. حلّ مهام الغرفة فيُفتح لك باب الغرفة التالية، واجمع النجوم!</div></div>
+  <div class="row" style="justify-content:center"><button class="btn" id="start" type="button">ابدأ الجولة ▶</button><button class="btn ghost" id="resume" type="button" hidden>أكمل من حيث توقفت</button></div>
+  <div class="lvls">
+    <div class="lv"><b>🏡 1. الحوش</b>المكتشف: أين الكهرباء؟ + دائرة الجرس</div>
+    <div class="lv"><b>🛋️ 2. المجلس</b>الفنّي: صِل دائرة المصباح والمفتاح</div>
+    <div class="lv"><b>🍳 3. المطبخ</b>مفتّش السلامة: الأخطار + سلك آمن</div>
+    <div class="lv"><b>📚 4. غرفة الدراسة</b>المهندس: مصباحان ببطارية واحدة</div>
+  </div>
+  <p class="small">👆 اسحب الصورة بإصبعك لتدور 360 درجة، والمس الدوائر المضيئة. إذا احترت فاضغط «💡 تلميح» أو «👀 أرني أين».</p>
+  <details><summary>للمعلم: ما يتعلّمه التلميذ هنا</summary>
+    <table class="tbl"><tr><th>الرمز</th><th>المحتوى الإثرائي</th><th>من الكتاب</th></tr>
+      <tr><td>إ1</td><td>أضيء مصباحين ببطارية واحدة بطريقتين، وأقارن بينهما</td><td>أستكشف أكثر ص119</td></tr>
+      <tr><td>إ2</td><td>أفسّر لماذا يتشابه ضوء البرق وضوء المصباح</td><td>أنظر وأتساءل ص118، ص120</td></tr>
+      <tr><td>إ3</td><td>أتّبع قواعد السلامة مع الكهرباء في البيت</td><td>العلوم والصحة ص125</td></tr></table>
+    <p class="teacher" style="margin-top:8px"><b>دور المعلم (حل المشكلات):</b> يقدّم المشكلة: «نريد أن نتأكد أن البيت آمن، وأن نضيء غرفتين ببطارية واحدة»، ثم يطلب من التلاميذ مقارنة طرائقهم وتبرير اختياراتهم أمام زملائهم.</p>
+  </details>
+</div></div>
+
 <script src="data.js"></script>
 <script src="nouri.js"></script>
 <script type="module">
 import * as THREE from 'three';
 const N = window.NOURI, $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ============ عارض 360 ============ */
 const box = $('#pano');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(box.clientWidth, box.clientHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-box.prepend(renderer.domElement);
+box.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(75, box.clientWidth / box.clientHeight, 0.1, 100);
-const geo = new THREE.SphereGeometry(10, 64, 40); geo.scale(-1, 1, 1);
-const tex = new THREE.TextureLoader().load('pano_house.jpg'); tex.colorSpace = THREE.SRGBColorSpace;
-scene.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex })));
-/* النقاط المضيئة: (u,v) موقعها في الصورة البانورامية */
-const H = [
-  { u: .71, v: .45, ic: '⚡', t: 'نافذة العاصفة: البرق والمصباح', sk: 'إ2', img: 'scene_cover.jpg',
-    d: 'انظر من النافذة: في العاصفة يلمع البرق. البرق كهرباء ساكنة: تتجمّع الشحنات في الغيوم ثم تنتقل فجأة فتصنع ضوءًا قويًا (ص120). وضوء المصباح يصنعه التيار الكهربائي حين يسري في السلك (ص122). كلاهما ضوء تصنعه الكهرباء!',
-    q: { q: 'بِمَ يتشابه البرق وضوء المصباح؟', o: ['كلاهما من الكهرباء', 'كلاهما من الماء'], a: 0 } },
-  { u: .83, v: .63, ic: '💧', t: 'الإبريق بجانب الماء', sk: 'إ3', img: 'i_toaster.png',
-    d: 'الإبريق الكهربائي قريب من الماء! الأجهزة الكهربائية خطر إذا لم نستعملها بشكل صحيح (ص125). القاعدة: لا نستعمل الأجهزة الكهربائية بيد مبللة، ونبعدها عن الماء.',
-    q: { q: 'ماذا نفعل قبل أن نلمس الإبريق الكهربائي؟', o: ['نجفّف أيدينا', 'نبلّل أيدينا'], a: 0 } },
-  { u: .905, v: .57, ic: '🔌', t: 'المقبس الكهربائي', sk: 'إ3', img: 'i_key.png',
-    d: 'المقبس فيه كهرباء قوية جدًا وخطيرة. لا نُدخل فيه مفتاحًا أو مسمارًا أو أي شيء معدني؛ لأن المعدن يسمح للكهرباء بالمرور إلى أجسامنا.',
-    q: { q: 'هل نُدخل مفتاحًا معدنيًا في المقبس؟', o: ['لا، أبدًا', 'نعم، لنجرّب'], a: 0 } },
-  { u: .6, v: .55, ic: '💡', t: 'مصباح الطاولة', sk: 'إ1', img: 'i_bulb.png',
-    d: 'في الكتاب (أستكشف أكثر ص119) سؤال: كيف أضيء مصباحين ببطارية واحدة؟ هل هناك أكثر من طريقة؟ ستحلّ هذا التحدي بعد أن تكتشف النقاط كلها.',
-    q: { q: 'هل يمكن أن نضيء مصباحين ببطارية واحدة؟', o: ['نعم، إذا كانت طريق الكهرباء كاملة', 'لا، مستحيل'], a: 0 } },
-  { u: .495, v: .19, ic: '🔆', t: 'ضوء السقف', sk: 'إ1', img: 'i_bulb.png',
-    d: 'ضوء السقف جزء من دائرة كهربائية في جدران البيت، ونتحكّم فيه بالمفتاح على الجدار. هذه إجابة سؤال الكتاب: أين أجد الدوائر الكهربائية في بيتي؟ (ص123)',
-    q: { q: 'ما الذي نتحكّم به في إضاءة ضوء السقف؟', o: ['المفتاح على الجدار', 'النافذة'], a: 0 } },
-  { u: .395, v: .6, ic: '🌀', t: 'سلك المروحة', sk: 'إ3', img: 'i_fan.png',
-    d: 'تخيّل أن غطاء سلك المروحة البلاستيكي تمزّق وظهر النحاس. البلاستيك يحمينا، والنحاس المكشوف خطر! إذا رأيت سلكًا تالفًا: لا تلمسه، وأخبر شخصًا كبيرًا فورًا.',
-    q: { q: 'رأيت سلكًا تالفًا مكشوفًا. ماذا تفعل؟', o: ['أُخبر شخصًا كبيرًا', 'ألمسه'], a: 0 } }
-];
+const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 100);
+const geo = new THREE.SphereGeometry(10, 72, 48); geo.scale(-1, 1, 1);
+const mat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+scene.add(new THREE.Mesh(geo, mat));
+const loader = new THREE.TextureLoader(), texCache = {};
+function loadTex(src) {
+  if (!texCache[src]) texCache[src] = new Promise(res => loader.load(src, t => {
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); res(t);
+  }));
+  return texCache[src];
+}
+function resize() {
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h);
+  camera.aspect = w / h; camera.fov = w < h ? 88 : 72; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
 const dir = (u, v) => { const p = u * Math.PI * 2, t = v * Math.PI; return new THREE.Vector3(Math.cos(p) * Math.sin(t), Math.cos(t), Math.sin(p) * Math.sin(t)).multiplyScalar(9); };
-const seen = new Set();
-H.forEach((h, k) => {
-  h.pos = dir(h.u, h.v);
-  const b = document.createElement('button'); b.className = 'hs'; b.type = 'button'; b.textContent = h.ic; b.setAttribute('aria-label', h.t);
-  b.onclick = () => openSpot(k); box.appendChild(b); h.el = b;
-});
-let lon = H[0].u * 360 - 180 + 90, lat = 0, drag = null;
-/* نبدأ موجّهين نحو التلفاز والمجلس */
-lon = 0.45 * 360;
-box.addEventListener('pointerdown', e => { if (e.target.closest('.hs,button')) return; drag = [e.clientX, e.clientY, lon, lat]; box.setPointerCapture(e.pointerId); });
-box.addEventListener('pointermove', e => { if (!drag) return; lon = drag[2] - (e.clientX - drag[0]) * 0.18; lat = Math.max(-60, Math.min(60, drag[3] + (e.clientY - drag[1]) * 0.18)); });
-box.addEventListener('pointerup', () => drag = null);
-let gyro = null;
-if (window.DeviceOrientationEvent) { const g = $('#gyro'); g.hidden = false; g.onclick = async () => {
-  try { if (DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch (e) { }
-  addEventListener('deviceorientation', e => { if (e.alpha == null) return; gyro = e; }); g.textContent = '📱 الجوال يحرّك المشهد'; }; }
-const v = new THREE.Vector3();
-function frame() {
-  if (gyro) { lon = -gyro.alpha + 180; lat = Math.max(-60, Math.min(60, gyro.beta - 90)); }
+let lon = 180, lat = 0, drag = null, tween = null, gyro = null;
+box.addEventListener('pointerdown', e => { tween = null; drag = [e.clientX, e.clientY, lon, lat]; box.setPointerCapture(e.pointerId); box.style.cursor = 'grabbing'; });
+box.addEventListener('pointermove', e => { if (!drag) return; const k = 75 / innerHeight * (camera.fov / 75); lon = drag[2] - (e.clientX - drag[0]) * k * 1.6; lat = Math.max(-55, Math.min(55, drag[3] + (e.clientY - drag[1]) * k * 1.6)); });
+const endDrag = () => { drag = null; box.style.cursor = 'grab'; };
+box.addEventListener('pointerup', endDrag); box.addEventListener('pointercancel', endDrag);
+box.addEventListener('wheel', e => { camera.fov = Math.max(45, Math.min(95, camera.fov + e.deltaY * 0.03)); camera.updateProjectionMatrix(); }, { passive: true });
+if (window.DeviceOrientationEvent && matchMedia('(pointer:coarse)').matches) {
+  const g = $('#gyro'); g.hidden = false;
+  g.onclick = async () => {
+    if (gyro !== null) { gyro = null; removeEventListener('deviceorientation', onOri); g.textContent = '📱'; return; }
+    try { if (DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch (e) { }
+    gyro = false; addEventListener('deviceorientation', onOri); g.textContent = '📱✓';
+  };
+}
+let gBase = null;
+function onOri(e) { if (e.alpha == null) return; if (!gBase) gBase = { a: e.alpha, lon }; gyro = e; }
+function lookAt(u, v = 0.5) {
+  let target = u * 360; let d = ((target - lon) % 360 + 540) % 360 - 180;
+  tween = { from: lon, to: lon + d, lf: lat, lt: Math.max(-45, Math.min(45, (0.5 - v) * 180)), t0: performance.now(), dur: 900 };
+}
+const tmp = new THREE.Vector3();
+let spots = [], guide = null;
+function frame(now) {
+  if (tween) { const k = Math.min(1, (now - tween.t0) / tween.dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    lon = tween.from + (tween.to - tween.from) * e; lat = tween.lf + (tween.lt - tween.lf) * e; if (k >= 1) tween = null; }
+  if (gyro && gBase) { lon = gBase.lon - (gyro.alpha - gBase.a); lat = Math.max(-55, Math.min(55, (gyro.beta || 90) - 90)); }
   const phi = THREE.MathUtils.degToRad(90 - lat), th = THREE.MathUtils.degToRad(lon);
   camera.lookAt(Math.cos(th) * Math.sin(phi), Math.cos(phi), Math.sin(th) * Math.sin(phi));
+  camera.updateMatrixWorld();
   renderer.render(scene, camera);
-  const w = box.clientWidth, h = box.clientHeight;
-  H.forEach(hs => {
-    v.copy(hs.pos).project(camera);
-    const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
-    hs.el.style.display = vis ? 'flex' : 'none';
-    if (vis) { hs.el.style.left = ((v.x + 1) / 2 * w) + 'px'; hs.el.style.top = ((1 - v.y) / 2 * h) + 'px'; }
+  const w = innerWidth, h = innerHeight;
+  spots.forEach(s => {
+    tmp.copy(s.pos).project(camera);
+    const vis = tmp.z < 1 && Math.abs(tmp.x) < 1.15 && Math.abs(tmp.y) < 1.15;
+    s.el.style.display = vis ? 'flex' : 'none';
+    if (vis) { s.el.style.left = ((tmp.x + 1) / 2 * w) + 'px'; s.el.style.top = ((1 - tmp.y) / 2 * h) + 'px'; }
   });
+  /* سهم المرشد: يشير إلى الهدف إذا كان خارج الشاشة */
+  let showR = false, showL = false;
+  const gd = typeof guide === 'function' ? guide() : guide;
+  if (gd && gd.el && gd.pos && !$('#sheet').classList.contains('show')) {
+    tmp.copy(gd.pos).project(camera);
+    const on = tmp.z < 1 && Math.abs(tmp.x) < 0.85 && Math.abs(tmp.y) < 0.85;
+    if (!on) { const c = gd.pos.clone().applyMatrix4(camera.matrixWorldInverse); if (c.x >= 0) showR = true; else showL = true; }
+  }
+  $('#arR').style.display = showR ? 'flex' : 'none'; $('#arL').style.display = showL ? 'flex' : 'none';
   requestAnimationFrame(frame);
 }
-frame();
-addEventListener('resize', () => { renderer.setSize(box.clientWidth, box.clientHeight); camera.aspect = box.clientWidth / box.clientHeight; camera.updateProjectionMatrix(); });
-window._lookAt = u => { lon = u * 360; };
+requestAnimationFrame(frame);
 
-function openSpot(k) {
-  const h = H[k]; N.sfx.tap(); N.speak(h.t + '. ' + h.d);
-  $('#ovc').innerHTML = `<div class="row" style="justify-content:space-between"><span class="tag">${h.sk}</span><button class="btn ghost" id="x" type="button" style="min-height:40px;padding:4px 14px">إغلاق ✕</button></div>
-    <h2 style="font-size:26px;margin:8px 0">${h.ic} ${h.t}</h2><p>${h.d}</p>
-    <div class="card" style="background:#f6f2ff;box-shadow:none"><b>✎ سؤال المفتش:</b> ${h.q.q}<div class="opts">${h.q.o.map((o, i) => `<button class="opt" type="button" data-i="${i}">${o}</button>`).join('')}</div><div class="fb" id="hfb"></div></div>`;
-  $('#ov').classList.add('show');
-  $('#x').onclick = () => $('#ov').classList.remove('show');
-  document.querySelectorAll('#ovc .opt').forEach(b => b.onclick = () => {
-    const ok = +b.dataset.i === h.q.a; b.classList.add(ok ? 'good' : 'bad');
-    const f = $('#hfb'); f.className = 'fb show ' + (ok ? 'good' : 'bad'); f.textContent = ok ? '✓ صحيح! أحسنت يا مفتش.' : '✗ فكّر مرة أخرى، واقرأ ما كتبه نوري.';
-    if (ok) { N.sfx.ok(); seen.add(k); h.el.classList.add('seen'); $('#count').textContent = `اكتشفت ${seen.size} من 6`;
-      if (seen.size === H.length) setTimeout(() => { $('#ov').classList.remove('show'); challenge(); }, 1200); } else N.sfx.no();
+/* ============ نقاط التفاعل ============ */
+function setSpots(list) {
+  $('#spots').innerHTML = ''; spots = list;
+  list.forEach(s => {
+    s.pos = dir(s.u, s.v);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'hs ' + (s.cls || '');
+    b.innerHTML = `<div class="o"><span>${s.ic}</span></div>${s.lb ? `<div class="lb">${s.lb}</div>` : ''}`;
+    b.setAttribute('aria-label', s.name || s.lb || 'نقطة');
+    b.onclick = e => { e.stopPropagation(); if (s.off) return; N.sfx.tap(); s.tap && s.tap(s); };
+    $('#spots').appendChild(b); s.el = b;
+  });
+}
+function mark(s, cls, ic, lb) { s.cls = cls; s.el.className = 'hs ' + cls; if (ic) s.el.querySelector('.o span').textContent = ic;
+  let l = s.el.querySelector('.lb'); if (lb) { if (!l) { l = document.createElement('div'); l.className = 'lb'; s.el.appendChild(l); } l.textContent = lb; } }
+function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+
+/* ============ نوري المرشد ============ */
+let sayText = '', hintList = [], hintIx = 0;
+function say(html, pose) {
+  $('#ntext').innerHTML = html; sayText = $('#ntext').textContent;
+  if (pose) $('#nimg').src = 'nouri_' + pose + '.png';
+  const im = $('#nimg'); im.classList.remove('bounce'); void im.offsetWidth; im.classList.add('bounce');
+}
+function setHints(list, g) { hintList = list || []; hintIx = 0; guide = g || null; $('#bShow').hidden = !g; }
+$('#bSay').onclick = () => N.speak(sayText);
+$('#bHint').onclick = () => {
+  if (!hintList.length) { say('أنت تعرف ما تفعل يا مهندس! 😉', 'thumbs'); return; }
+  const h = hintList[Math.min(hintIx, hintList.length - 1)]; hintIx++; G.hints++;
+  say('💡 ' + h, 'think'); N.speak(h);
+};
+$('#bShow').onclick = () => { const g = typeof guide === 'function' ? guide() : guide; if (g) { lookAt(g.u, g.v); G.hints++; } };
+
+/* ============ النوافذ (المهام المصغّرة) ============ */
+function openSheet(title, html, opts = {}) {
+  $('#sc').innerHTML = `<div class="sh-h"><h2>${title}</h2>${opts.noClose ? '' : '<button class="xbtn" id="sx" type="button">رجوع ✕</button>'}</div>` + html;
+  $('#sheet').classList.add('show');
+  const x = $('#sx'); if (x) x.onclick = closeSheet;
+}
+new MutationObserver(ms => ms.forEach(m => { const t = m.target; if (t.classList && t.classList.contains('fb') && t.classList.contains('show')) t.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }))
+  .observe(document.getElementById('sc'), { attributes: true, attributeFilter: ['class'], subtree: true });
+function closeSheet() { $('#sheet').classList.remove('show'); }
+function mcq(el, q, opts, ans, fb, done) {
+  el.innerHTML = `<p style="font-weight:800;font-size:19px;margin:10px 0 4px">✎ ${q}</p><div class="opts">${opts.map((o, i) => `<button class="opt" type="button" data-i="${i}">${o}</button>`).join('')}</div><div class="fb" id="mfb"></div>`;
+  let tries = 0; setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+  el.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const ok = +b.dataset.i === ans, f = el.querySelector('#mfb');
+    if (el.dataset.done) return;
+    b.classList.add(ok ? 'good' : 'bad'); f.className = 'fb show ' + (ok ? 'good' : 'bad');
+    if (ok) { el.dataset.done = 1; f.innerHTML = '✓ ' + fb; N.sfx.ok(); setTimeout(() => done(tries), 400); }
+    else { tries++; G.err++; f.textContent = '✗ فكّر مرة أخرى. ' + (tries > 1 ? 'تلميح: اقرأ ما كتبه نوري فوق.' : ''); N.sfx.no(); }
   });
 }
 
-/* تحدي المهندس: إضاءة مصباحين ببطارية واحدة (إ1) — اضغط على الأسلاك لتشغيلها أو إيقافها */
-function challenge() {
-  $('#mtext').innerHTML = '<b>المهمة 2: تحدّي المهندس</b> — أضئ المصباحين ببطارية واحدة. هل تجد طريقتين؟';
-  N.speak('تحدي المهندس: أضئ المصباحين ببطارية واحدة. المس الأسلاك لتصلها.');
-  const p = $('#panel'); p.hidden = false; p.scrollIntoView({ behavior: 'smooth' });
-  const nodes = { P: [470, 300], M: [130, 300], A1: [390, 112], A2: [350, 112], B1: [250, 112], B2: [210, 112] };
-  const wires = [['P', 'A1'], ['A2', 'B1'], ['B2', 'M'], ['A2', 'M'], ['P', 'B1']];
-  const on = wires.map(() => false); const found = new Set();
-  p.innerHTML = `<div class="nouri-say"><img src="nouri_wires.png" alt=""><div class="bubble">المس كل سلك رمادي لتصله (يصبح ملوّنًا)، والمسه مرة أخرى لتفصله. يضيء المصباح عندما تمر فيه الكهرباء في طريق كاملة من البطارية وإليها.</div></div>
-    <svg id="two" viewBox="0 0 600 360"><rect width="600" height="360" rx="20" fill="#f6f2ff"/>
-      ${[['A', 370], ['B', 230]].map(([n, x]) => `<g><circle id="h${n}" cx="${x}" cy="70" r="44" fill="#ffe27a" opacity="0"/><circle id="g${n}" cx="${x}" cy="70" r="30" fill="#eef2f7" stroke="#9aa4b2" stroke-width="3"/><rect x="${x - 22}" y="96" width="44" height="16" rx="4" fill="#9aa4b2"/><text x="${x}" y="24" text-anchor="middle" font-size="17" font-weight="800" fill="#4c1d95">المصباح ${n === 'A' ? '1' : '2'}</text></g>`).join('')}
-      <rect x="150" y="280" width="300" height="44" rx="10" fill="#222c3c"/><rect x="380" y="280" width="70" height="44" rx="10" fill="#d9a33a"/>
-      <text x="482" y="308" font-size="26" font-weight="800" fill="#d0392b">+</text><text x="100" y="310" font-size="28" font-weight="800" fill="#2563eb">−</text>
-      <g id="ws"></g></svg>
-    <div class="fb" id="tfb"></div><p class="small" id="found">الطرائق التي اكتشفتها: 0 من 2</p>`;
-  function lit() {
-    // مصباح مضاء إذا وُجد مسار P→...→M يمر به (بحث عن كل المسارات البسيطة)
-    const adj = {}; const add = (a, b, e) => { (adj[a] = adj[a] || []).push([b, e]); (adj[b] = adj[b] || []).push([a, e]); };
-    wires.forEach((w, i) => on[i] && add(w[0], w[1], 'w' + i)); add('A1', 'A2', 'A'); add('B1', 'B2', 'B');
-    const res = { A: false, B: false };
-    (function dfs(n, vis, used) { if (n === 'M') { used.forEach(e => { if (e === 'A' || e === 'B') res[e] = true; }); return; }
-      (adj[n] || []).forEach(([m, e]) => { if (!vis.has(m)) { vis.add(m); dfs(m, vis, used.concat(e)); vis.delete(m); } }); })('P', new Set(['P']), []);
-    return res;
-  }
-  function draw() {
-    const r = lit();
-    $('#ws').innerHTML = wires.map((w, i) => { const a = nodes[w[0]], b = nodes[w[1]]; const mx = (a[0] + b[0]) / 2, my = Math.max(a[1], b[1]) + (a[1] === b[1] ? 40 : 30);
-      const d = `M${a[0]} ${a[1]} Q ${mx} ${my} ${b[0]} ${b[1]}`;
-      return `<path class="w" data-i="${i}" d="${d}" stroke="${on[i] ? (i % 2 ? '#2563eb' : '#d0392b') : '#c9cfd8'}" stroke-width="${on[i] ? 7 : 9}" stroke-dasharray="${on[i] ? '' : '10 8'}" fill="none" stroke-linecap="round"/>` +
-        (on[i] && (r.A || r.B) ? `<path d="${d}" stroke="#ffd84d" stroke-width="3" fill="none" class="flow"/>` : ''); }).join('') +
-      Object.entries(nodes).map(([k, p]) => `<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#334155"/>`).join('');
-    ['A', 'B'].forEach(n => { $('#h' + n).setAttribute('opacity', r[n] ? .55 : 0); $('#g' + n).setAttribute('fill', r[n] ? '#ffe27a' : '#eef2f7'); });
-    document.querySelectorAll('#ws .w').forEach(pth => pth.onclick = () => { const i = +pth.dataset.i; on[i] = !on[i]; N.sfx.zap(); draw(); check(); });
-    return r;
-  }
-  function check() {
-    const r = lit(), f = $('#tfb');
-    if (r.A && r.B) {
-      const key = on.map(x => x ? 1 : 0).join('');
-      const kind = (on[1] && !on[3] && !on[4]) ? 'series' : 'parallel';
-      if (!found.has(kind)) { found.add(kind); N.sfx.win(); }
-      f.className = 'fb show good';
-      f.textContent = kind === 'series' ? '✓ أضاء المصباحان! هنا الكهرباء تمر في المصباح الأول ثم الثاني ثم تعود إلى البطارية: طريق واحدة. جرّب: لو انفصل سلك، ينطفئ المصباحان معًا.' : '✓ أضاء المصباحان! هنا لكل مصباح طريق خاصة به من البطارية وإليها. جرّب أن تفصل سلك أحدهما: يبقى الآخر مضيئًا!';
-      $('#found').textContent = 'الطرائق التي اكتشفتها: ' + found.size + ' من 2';
-      if (found.size === 2 && !p.dataset.done) { p.dataset.done = 1; setTimeout(quiz, 2600); }
-    } else if (r.A || r.B) { f.className = 'fb show bad'; f.textContent = 'أضاء مصباح واحد فقط. كيف تجعل الكهرباء تمرّ في المصباح الآخر أيضًا؟'; }
-    else { f.className = 'fb'; }
-  }
-  draw();
+/* ============ محرّك الدوائر الكهربائية ============ */
+/* كل عنصر له طرفان؛ الأسلاك تصل الأطراف؛ نحسب الجهد في كل عقدة لنعرف أي مصباح يضيء وكم يضيء */
+const TT = {
+  bat: c => ({ p: [c.x + 118, c.y], n: [c.x - 118, c.y] }),
+  bulb: c => ({ a: [c.x - 26, c.y + 58], b: [c.x + 26, c.y + 58] }),
+  bell: c => ({ a: [c.x - 30, c.y + 50], b: [c.x + 30, c.y + 50] }),
+  sw: c => ({ a: [c.x - 48, c.y], b: [c.x + 48, c.y] })
+};
+function solve(B) {
+  const par = {}; const f = x => (par[x] === undefined ? (par[x] = x) : (par[x] === x ? x : (par[x] = f(par[x]))));
+  const un = (a, b) => { par[f(a)] = f(b); };
+  B.comps.forEach(c => Object.keys(TT[c.t](c)).forEach(k => f(c.id + '.' + k)));
+  B.wires.forEach(([a, b]) => un(a, b));
+  B.comps.forEach(c => { if (c.t === 'sw' && c.on && !c.out) un(c.id + '.a', c.id + '.b'); });
+  const bat = B.comps.find(c => c.t === 'bat'); const P = f(bat.id + '.p'), M = f(bat.id + '.n');
+  const res = { short: P === M, P: {}, I: 0, node: f };
+  if (res.short) return res;
+  const loads = B.comps.filter(c => (c.t === 'bulb' || c.t === 'bell') && !c.out);
+  const nodes = [...new Set(Object.keys(par).map(f))].filter(n => n !== M);
+  const ix = {}; nodes.forEach((n, i) => ix[n] = i);
+  const n = nodes.length, G = Array.from({ length: n }, () => new Array(n + 1).fill(0));
+  const add = (a, b, g) => { if (a !== M) G[ix[a]][ix[a]] += g; if (b !== M) G[ix[b]][ix[b]] += g; if (a !== M && b !== M) { G[ix[a]][ix[b]] -= g; G[ix[b]][ix[a]] -= g; } };
+  const V = 3, r = 0.1;
+  add(P, M, 1 / r); G[ix[P]][n] += V / r;
+  loads.forEach(c => add(f(c.id + '.a'), f(c.id + '.b'), 1));
+  nodes.forEach((_, i) => G[i][i] += 1e-9);
+  for (let i = 0; i < n; i++) { let m = i; for (let k = i + 1; k < n; k++) if (Math.abs(G[k][i]) > Math.abs(G[m][i])) m = k; [G[i], G[m]] = [G[m], G[i]];
+    for (let k = 0; k < n; k++) if (k !== i) { const q = G[k][i] / G[i][i]; for (let j = i; j <= n; j++) G[k][j] -= q * G[i][j]; } }
+  const v = nd => nd === M ? 0 : G[ix[nd]][n] / G[ix[nd]][ix[nd]];
+  loads.forEach(c => { const d = v(f(c.id + '.a')) - v(f(c.id + '.b')); res.P[c.id] = d * d; });
+  res.I = (V - v(P)) / r; return res;
 }
-function quiz() {
-  $('#mtext').innerHTML = '<b>التقييم:</b> «تحدّي الخبراء» — 5 أسئلة.';
-  const p = $('#panel'); p.innerHTML = '<div id="q"></div>'; p.scrollIntoView({ behavior: 'smooth' });
-  N.quizRunner($('#q'), N.quiz.high, { label: 'تحدّي الخبراء', done: s => {
-    const pass = s >= 4; N.store.set('quiz_high', { score: s, pass });
-    p.innerHTML = `<div style="text-align:center"><img src="${pass ? 'nouri_celebrate' : 'nouri_think'}.png" alt="" style="height:170px;margin:0 auto"><h2 style="font-size:32px">${s} من 5</h2>
-      ${pass ? '<span class="badge">🏅 شارة مفتش السلامة</span><p>أحسنت يا خبير! الآن ساعد نوري في غرفة طوارئ المنامة.</p><a class="btn" href="lab.html">إلى غرفة الطوارئ (واجهة الهدف) ←</a>' : '<p>تحتاج إلى 4 إجابات صحيحة. راجع بطاقات النقاط مع زميلك، ثم أعد التحدي.</p><button class="btn" type="button" onclick="location.reload()">أعد الجولة</button>'}
-      <div class="row" style="justify-content:center;margin-top:12px"><a class="btn ghost" href="kit.html">صندوق العُدّة</a><a class="btn ghost" href="station.html">محطة التيار</a><a class="btn ghost" href="index.html">مركز نوري</a></div></div>`;
-    pass ? N.sfx.win() : N.sfx.no();
-  } });
+const PSINGLE = 7.44;
+function drawBoard(svg, B, R) {
+  const lit = id => Math.min(1, (R.P[id] || 0) / PSINGLE);
+  const term = (c, k) => TT[c.t](c)[k];
+  const pt = id => { const [ci, k] = id.split('.'); return term(B.comps.find(c => c.id === ci), k); };
+  const live = new Set(); if (!R.short && R.I > 0.05) B.comps.forEach(c => { if ((c.t === 'bulb' || c.t === 'bell') && (R.P[c.id] || 0) > 0.05) { live.add(R.node(c.id + '.a')); live.add(R.node(c.id + '.b')); } });
+  let s = `<rect width="600" height="380" rx="18" fill="${R.short ? '#ffe3e3' : '#f6f2ff'}"/>`;
+  B.comps.forEach(c => {
+    if (c.t === 'bat') s += `<g><rect x="${c.x - 100}" y="${c.y - 24}" width="200" height="48" rx="10" fill="#222c3c"/><rect x="${c.x + 40}" y="${c.y - 24}" width="60" height="48" rx="10" fill="#d9a33a"/><rect x="${c.x + 100}" y="${c.y - 10}" width="10" height="20" rx="3" fill="#9aa"/>
+      <text x="${c.x + 70}" y="${c.y + 9}" font-size="24" font-weight="800" text-anchor="middle" fill="#14213d">+</text><text x="${c.x - 70}" y="${c.y + 9}" font-size="26" font-weight="800" text-anchor="middle" fill="#fff">−</text>
+      <line x1="${c.x + 110}" y1="${c.y}" x2="${c.x + 118}" y2="${c.y}" stroke="#555" stroke-width="5"/><line x1="${c.x - 100}" y1="${c.y}" x2="${c.x - 118}" y2="${c.y}" stroke="#555" stroke-width="5"/>
+      <text x="${c.x}" y="${c.y + 48}" font-size="15" text-anchor="middle" fill="#5a6b85" font-weight="700">البطارية</text></g>`;
+    if (c.t === 'bulb') { const L = c.out ? 0 : lit(c.id);
+      s += `<g opacity="${c.out ? .25 : 1}"><circle cx="${c.x}" cy="${c.y}" r="${36 + 26 * L}" fill="#ffe27a" opacity="${L * .55}"/><circle cx="${c.x}" cy="${c.y}" r="30" fill="${L > .05 ? `rgb(255,${226 - 30 * (1 - L)},${122 - 80 * (1 - L)})` : '#eef2f7'}" stroke="${L > .05 ? '#e0b21a' : '#9aa4b2'}" stroke-width="3"/>
+        <path d="M${c.x - 10} ${c.y + 6} q10 -18 20 0" stroke="#8a7a5a" stroke-width="2" fill="none"/><rect x="${c.x - 16}" y="${c.y + 28}" width="32" height="20" rx="4" fill="#9aa4b2"/>
+        <line x1="${c.x - 12}" y1="${c.y + 48}" x2="${c.x - 26}" y2="${c.y + 58}" stroke="#555" stroke-width="4"/><line x1="${c.x + 12}" y1="${c.y + 48}" x2="${c.x + 26}" y2="${c.y + 58}" stroke="#555" stroke-width="4"/>
+        <text x="${c.x}" y="${c.y - 42}" font-size="15" text-anchor="middle" fill="#5a6b85" font-weight="800">${c.name || 'المصباح'}</text></g>`; }
+    if (c.t === 'bell') { const L = lit(c.id);
+      s += `<g class="${L > .05 ? 'ring' : ''}"><path d="M${c.x - 28} ${c.y + 22} q0 -50 28 -52 q28 2 28 52 z" fill="${L > .05 ? '#ffc83d' : '#c9cfd8'}" stroke="#8a6a10" stroke-width="3"/><circle cx="${c.x}" cy="${c.y + 28}" r="7" fill="#8a6a10"/>
+        <line x1="${c.x - 22}" y1="${c.y + 30}" x2="${c.x - 30}" y2="${c.y + 50}" stroke="#555" stroke-width="4"/><line x1="${c.x + 22}" y1="${c.y + 30}" x2="${c.x + 30}" y2="${c.y + 50}" stroke="#555" stroke-width="4"/>
+        ${L > .05 ? `<text x="${c.x + 52}" y="${c.y - 4}" font-size="22">🎵</text><text x="${c.x - 74}" y="${c.y - 4}" font-size="22">🎵</text>` : ''}
+        <text x="${c.x}" y="${c.y - 40}" font-size="15" text-anchor="middle" fill="#5a6b85" font-weight="800">الجرس</text></g>`; }
+    if (c.t === 'sw') { const on = c.on;
+      s += `<g class="swb" data-id="${c.id}" style="cursor:pointer"><rect x="${c.x - 62}" y="${c.y - 46}" width="124" height="70" rx="14" fill="#fff" stroke="${on ? '#1fb27a' : '#c9cfd8'}" stroke-width="3"/>
+        <circle cx="${c.x - 34}" cy="${c.y}" r="6" fill="#333"/><circle cx="${c.x + 34}" cy="${c.y}" r="6" fill="#333"/>
+        <line x1="${c.x - 34}" y1="${c.y}" x2="${on ? c.x + 34 : c.x + 22}" y2="${on ? c.y : c.y - 30}" stroke="${on ? '#1fb27a' : '#e5484d'}" stroke-width="7" stroke-linecap="round"/>
+        <line x1="${c.x - 48}" y1="${c.y}" x2="${c.x - 34}" y2="${c.y}" stroke="#555" stroke-width="4"/><line x1="${c.x + 34}" y1="${c.y}" x2="${c.x + 48}" y2="${c.y}" stroke="#555" stroke-width="4"/>
+        <text x="${c.x}" y="${c.y - 54}" font-size="15" text-anchor="middle" fill="#5a6b85" font-weight="800">${c.name || 'المفتاح'}: ${on ? 'مغلق ✓' : 'مفتوح'}</text></g>`; }
+  });
+  const cols = ['#d0392b', '#2563eb', '#1f9d55', '#8a5cd6', '#e67e22', '#0e7490'];
+  B.wires.forEach(([a, b], i) => {
+    const A = pt(a), C = pt(b); const mx = (A[0] + C[0]) / 2, my = (A[1] + C[1]) / 2; const dx = C[0] - A[0], dy = C[1] - A[1], L = Math.hypot(dx, dy) || 1;
+    const bend = 28 + (i % 3) * 14, qx = mx - dy / L * bend, qy = my + dx / L * bend;
+    const d = `M${A[0]} ${A[1]} Q ${qx} ${qy} ${C[0]} ${C[1]}`;
+    s += `<path class="wire" data-i="${i}" d="${d}" stroke="${cols[i % cols.length]}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="${d}" stroke="transparent" stroke-width="22" fill="none" class="wire" data-i="${i}"/>`;
+    if (live.has(R.node(a))) s += `<path d="${d}" stroke="#ffe066" stroke-width="3" fill="none" class="flow" pointer-events="none"/>`;
+  });
+  B.comps.forEach(c => { const T = TT[c.t](c); Object.entries(T).forEach(([k, [x, y]]) => { const id = c.id + '.' + k, sel = B.sel === id;
+    s += `<g class="term" data-t="${id}"><circle cx="${x}" cy="${y}" r="22" fill="transparent"/><circle cx="${x}" cy="${y}" r="${sel ? 13 : 10}" fill="${sel ? '#ffc83d' : '#fff'}" stroke="${sel ? '#e67e22' : '#334155'}" stroke-width="4"/></g>`; }); });
+  if (R.short) s += `<text x="300" y="34" text-anchor="middle" font-size="20" font-weight="800" fill="#b42318">⚠️ دائرة قصر! خطر — افصل السلك الذي يصل طرفي البطارية مباشرة</text>`;
+  svg.innerHTML = s;
 }
-window._challenge = challenge;
+function board(el, B, onChange) {
+  el.innerHTML = `<svg class="board" viewBox="0 0 600 380"></svg>`; const svg = el.firstChild;
+  const upd = () => { const R = solve(B); drawBoard(svg, B, R); bind(); onChange && onChange(R); };
+  function bind() {
+    if (!B.fixed) {
+      svg.querySelectorAll('.term').forEach(t => t.onclick = () => { const id = t.dataset.t;
+        if (!B.sel) { B.sel = id; N.sfx.tap(); }
+        else if (B.sel === id) B.sel = null;
+        else { const a = B.sel, b = id; B.sel = null;
+          if (a.split('.')[0] === b.split('.')[0]) { /* طرفا العنصر نفسه */ }
+          if (!B.wires.some(w => (w[0] === a && w[1] === b) || (w[0] === b && w[1] === a))) { B.wires.push([a, b]); N.sfx.zap(); } }
+        upd(); });
+      svg.querySelectorAll('.wire').forEach(w => w.onclick = () => { B.wires.splice(+w.dataset.i, 1); N.sfx.tap(); upd(); });
+    }
+    svg.querySelectorAll('.swb').forEach(g => g.onclick = () => { const c = B.comps.find(c => c.id === g.dataset.id); c.on = !c.on; N.sfx.tap(); upd(); });
+  }
+  upd(); return upd;
+}
+let ac = null;
+function ring() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const t = ac.currentTime;
+  [0, .5].forEach(o => [988, 784].forEach((fq, i) => { const os = ac.createOscillator(), g = ac.createGain(); os.type = 'triangle'; os.frequency.value = fq;
+    g.gain.setValueAtTime(.0001, t + o + i * .22); g.gain.exponentialRampToValueAtTime(.2, t + o + i * .22 + .02); g.gain.exponentialRampToValueAtTime(.0001, t + o + i * .22 + .2);
+    os.connect(g); g.connect(ac.destination); os.start(t + o + i * .22); os.stop(t + o + i * .22 + .25); })); } catch (e) { } }
+
+/* ============ حالة اللعبة ============ */
+const KEY = 'nouri_house360';
+const G = { room: 0, task: 0, stars: 0, max: 0, hints: 0, err: 0, name: '' };
+try { Object.assign(G, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) { } };
+function starsFor() { const s = G.err === 0 && G.hints === 0 ? 3 : (G.err + G.hints <= 2 ? 2 : 1); return s; }
+function award() { const s = starsFor(); G.stars += s; G.err = 0; G.hints = 0; $('#stars').textContent = '⭐ ' + G.stars; return s; }
+
+/* ============ الغرف والمهام (من الأسهل إلى الأصعب) ============ */
+const ROOMS = [
+ { id: 'yard', name: 'الحوش', ic: '🏡', pano: 'pano_yard.jpg', lv: 'المستوى 1 من 4', title: 'المكتشف', desc: 'أين الكهرباء في حوش البيت؟', start: .45,
+   tasks: [findElectric, bellTask], exit: { u: .528, v: .53, lb: 'ادخل البيت 🔑' } },
+ { id: 'majlis', name: 'المجلس', ic: '🛋️', pano: 'pano_house.jpg', lv: 'المستوى 2 من 4', title: 'الفنّي', desc: 'صِل الدوائر وتحكّم فيها بالمفتاح', start: .5,
+   tasks: [lightningTask, lampTask, switchTask], exit: { u: .19, v: .46, lb: 'إلى المطبخ 🔑' } },
+ { id: 'kitchen', name: 'المطبخ', ic: '🍳', pano: 'pano_kitchen.jpg', lv: 'المستوى 3 من 4', title: 'مفتّش السلامة', desc: 'اكتشف الأخطار وصمّم سلكًا آمنًا', start: .5,
+   tasks: [hazardTask, cableTask], exit: { u: .865, v: .54, lb: 'إلى غرفة الدراسة 🔑' } },
+ { id: 'room', name: 'غرفة الدراسة', ic: '📚', pano: 'pano_room.jpg', lv: 'المستوى 4 من 4', title: 'المهندس', desc: 'تحدّي المصباحين', start: .47,
+   tasks: [twoBulbs, removeTask], exit: null }
+];
+function drawRooms() {
+  $('#rooms').innerHTML = ROOMS.map((r, i) => `<button type="button" class="rm ${i === G.room ? 'cur' : ''} ${i < G.max || (i === G.max && G.done) ? 'done' : ''} ${i > G.max ? 'lock' : ''}" data-i="${i}">${i > G.max ? '🔒' : (i < G.max ? '✓' : r.ic)} ${r.name}</button>`).join('');
+  $('#rooms').querySelectorAll('.rm').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (i <= G.max && i !== G.room) goRoom(i, i < G.max ? 'review' : 0); });
+}
+async function goRoom(i, mode) {
+  closeSheet(); $('#fade').classList.add('on'); setSpots([]); setHints([]);
+  const R = ROOMS[i]; const t = await loadTex(R.pano); await sleep(350);
+  mat.map = t; mat.needsUpdate = true; G.room = i; if (mode !== 'review' && mode !== 'keep') G.task = 0; save();
+  lon = R.start * 360; lat = 0; drawRooms();
+  $('#fade').classList.remove('on');
+  $('#bsub').textContent = R.lv; $('#btitle').textContent = R.ic + ' ' + R.name + ' — ' + R.title; $('#bdesc').textContent = R.desc;
+  $('#banner').classList.add('show'); N.sfx.win(); setTimeout(() => $('#banner').classList.remove('show'), 2200);
+  if (ROOMS[i + 1]) loadTex(ROOMS[i + 1].pano);
+  if (mode === 'review') { reviewRoom(); return; }
+  runTask();
+}
+function runTask() {
+  const R = ROOMS[G.room];
+  if (G.task < R.tasks.length) R.tasks[G.task]();
+  else roomDone();
+}
+function next() {
+  const s = award(); closeSheet(); G.task++; save();
+  say(`⭐ ربحت ${'⭐'.repeat(s)}! ` + (G.task < ROOMS[G.room].tasks.length ? 'هيا إلى المهمة التالية…' : ''), 'celebrate'); N.sfx.win();
+  setTimeout(runTask, 1600);
+}
+function reviewRoom() {
+  say(`أنت في <b>${ROOMS[G.room].name}</b> (أنهيتها ✓). دُر حولك وتذكّر ما تعلّمته، أو ارجع إلى غرفتك الحالية من الشريط أعلى الشاشة.`, 'thumbs');
+  setSpots([]); setHints([]);
+}
+function roomDone() {
+  const R = ROOMS[G.room];
+  if (!R.exit) { finale(); return; }
+  if (G.max < G.room + 1) G.max = G.room + 1; save(); drawRooms();
+  const d = { u: R.exit.u, v: R.exit.v, ic: '🚪', lb: R.exit.lb, cls: 'door', name: R.exit.lb, tap: () => goRoom(G.room + 1) };
+  setSpots([d]); setHints(['ابحث عن الدائرة الصفراء التي عليها باب 🚪 والمسها.'], d);
+  say(`🔑 أحسنت! أنهيت مهام <b>${R.name}</b> وفُتح باب <b>${ROOMS[G.room + 1].name}</b>. دُر حولك والمس الباب الأصفر 🚪.`, 'celebrate');
+  lookAt(R.exit.u, R.exit.v);
+}
+
+/* ---------- الحوش (1): أين الكهرباء؟ ---------- */
+function findElectric() {
+  const items = [
+    { u: .252, v: .51, name: 'جرس الإنتركم', e: 1, ic: '🔔', to: 'صوت', fb: 'جرس الإنتركم يعمل بالكهرباء، ويحوّلها إلى <b>صوت</b> يخبرنا أن ضيفًا عند الباب.' },
+    { u: .68, v: .40, name: 'مصباح الجدار', e: 1, ic: '💡', to: 'ضوء', fb: 'مصباح الجدار يحوّل الكهرباء إلى <b>ضوء</b> ينير الحوش في الليل.' },
+    { u: .735, v: .385, name: 'وحدة المكيّف', e: 1, ic: '❄️', to: 'حركة وبرودة', fb: 'وحدة المكيّف تعمل بالكهرباء؛ فيها مروحة تدور (<b>حركة</b>) لتبرّد البيت في صيف البحرين الحار.' },
+    { u: .67, v: .60, name: 'برّادة الماء', e: 1, ic: '🥤', to: 'برودة', fb: 'برّادة الماء تعمل بالكهرباء فتبرّد الماء لنشرب.' },
+    { u: .828, v: .64, name: 'عمود إنارة الحديقة', e: 1, ic: '💡', to: 'ضوء', fb: 'عمود الإنارة يحوّل الكهرباء إلى <b>ضوء</b> في الحديقة.' },
+    { u: .875, v: .31, name: 'النخلة', e: 0, fb: 'النخلة نبات حيّ يحتاج إلى الماء والشمس، ولا يعمل بالكهرباء.' },
+    { u: .615, v: .61, name: 'أصيص الزرع', e: 0, fb: 'أصيص الزرع لا يعمل بالكهرباء؛ ليس فيه سلك ولا يحتاج إلى مقبس.' },
+    { u: .08, v: .555, name: 'شجيرة الورد', e: 0, fb: 'الورد نبات، لا يعمل بالكهرباء.' }
+  ];
+  let found = 0; const need = items.filter(i => i.e).length;
+  const upd = () => say(`<b>المهمة 1: أين الكهرباء؟</b> دُر في الحوش، والمس الدوائر البرتقالية ❓. اعثر على <b>${need}</b> أشياء تعمل بالكهرباء. وجدت <b>${found}</b> من ${need}.`, 'magnify');
+  setSpots(items.map(it => ({ ...it, ic: '❓', cls: 'q', tap: s => {
+    if (s.e) { found++; s.off = 1; mark(s, 'ok', it.ic, it.name + ' ← ' + it.to); N.sfx.ok(); say('✓ ' + it.fb + ` <small>(${found} من ${need})</small>`, 'thumbs');
+      if (found === need) setTimeout(next, 1800); }
+    else { s.off = 1; G.err++; mark(s, 'no', '✗', it.name); shake(s.el); N.sfx.no(); say('✗ ' + it.fb + ' ابحث عن شيء فيه مصباح أو مروحة أو يحتاج إلى سلك.', 'think'); }
+  } })));
+  upd();
+  setHints(['الأجهزة الكهربائية فيها مصباح، أو مروحة، أو جرس، أو تحتاج إلى سلك ومقبس.', 'انظر إلى جدران البيت والبوابة: هناك أضواء وجرس ومكيّف.'],
+    () => spots.find(s => s.e && !s.off));
+}
+/* ---------- الحوش (2): دائرة الجرس ---------- */
+function bellTask() {
+  const s = { u: .252, v: .51, ic: '🔔', lb: 'الجرس لا يرن!', name: 'جرس الإنتركم', tap: open };
+  setSpots([s]); setHints(['المس الجرس 🔔 بجانب البوابة لتفتح دائرته.'], s);
+  say('<b>المهمة 2: الجرس لا يرن!</b> ضيف عند البوابة يريد أن يرنّ الجرس. المس <b>الجرس 🔔</b> لترى دائرته من الداخل.', 'point');
+  lookAt(s.u, s.v);
+  function open() {
+    const B = { fixed: true, comps: [{ id: 'B', t: 'bat', x: 300, y: 320 }, { id: 'L', t: 'bell', x: 150, y: 110 }, { id: 'S', t: 'sw', x: 440, y: 150, name: 'زر الجرس' }],
+      wires: [['B.p', 'S.b'], ['S.a', 'L.b'], ['L.a', 'B.n']] };
+    openSheet('🔔 دائرة جرس الباب', `<div class="nouri-say"><img src="nouri_point.png" alt=""><div class="bubble">هذه دائرة الجرس: بطارية وأسلاك وجرس و<b>زر</b>. الزر الآن <b>مفتوح</b> فلا تمرّ الكهرباء. <b>المس الزر</b> لتضغطه.</div></div><div id="bd"></div><div id="after"></div>`);
+    let rang = false;
+    setHints(['الزر مثل باب صغير في طريق الكهرباء. المس الزر في اللوحة ليصبح «مغلقًا».']);
+    board($('#bd'), B, R => {
+      if (!rang && (R.P.L || 0) > .5) { rang = true; ring();
+        mcq($('#after'), 'لماذا رنّ الجرس الآن؟', ['لأن الزر أغلق الدائرة فمرّ التيار في طريق كاملة', 'لأن البطارية صارت أكبر', 'لأن الجرس قريب من البوابة'], 0,
+          'عندما ضغطنا الزر <b>أُغلقت الدائرة</b>، فسرى التيار من البطارية إلى الجرس ثم عاد إليها، فرنّ الجرس. (ص123)', () => next()); }
+    });
+  }
+}
+/* ---------- المجلس (1): البرق ---------- */
+function lightningTask() {
+  const s = { u: .72, v: .46, ic: '⚡', lb: 'النافذة', name: 'نافذة المجلس', tap: open };
+  setSpots([s]); setHints(['المس النافذة ⚡ لترى سماء المنامة في ليلة ممطرة.'], s);
+  say('<b>المهمة 1: ضوء في السماء!</b> في ليالي الشتاء الممطرة قد ترى البرق من نافذة المجلس. المس <b>النافذة ⚡</b>.', 'point');
+  function open() {
+    openSheet('⚡ البرق وضوء المصباح', `<img src="scene_cover.jpg" alt="" style="border-radius:16px;max-height:200px;width:100%;object-fit:cover">
+      <p>البرق <b>كهرباء ساكنة</b>: تتجمّع الشحنات الكهربائية في الغيوم، ثم تنتقل فجأة فتصنع ضوءًا قويًا جدًا (ص118، ص120). والمصباح في المجلس يضيء لأن <b>تيارًا كهربائيًا</b> يسري فيه.</p><div id="q"></div>`);
+    setHints(['اقرأ الفقرة: ماذا يصنع البرق؟ وماذا يُضيء المصباح؟']);
+    mcq($('#q'), 'بِمَ يتشابه ضوء البرق وضوء المصباح؟', ['كلاهما يأتي من الكهرباء', 'كلاهما يأتي من الماء', 'كلاهما يأتي من القمر'], 0,
+      'كلاهما من الكهرباء! لكن البرق كهرباء ساكنة في السماء وخطيرة جدًا، أما المصباح فيعمل بتيار نتحكّم فيه.', () => next());
+  }
+}
+/* ---------- المجلس (2): دائرة المصباح والمفتاح (يبني التلميذ الأسلاك) ---------- */
+function lampTask() {
+  const s = { u: .60, v: .555, ic: '💡', lb: 'المصباح مطفأ', name: 'مصباح الطاولة', tap: open };
+  setSpots([s]); setHints(['المس مصباح الطاولة 💡 بجانب الكنبة.'], s);
+  say('<b>المهمة 2: صِل الدائرة بنفسك!</b> مصباح الطاولة لا يضيء. المس <b>المصباح 💡</b> وصِل دائرته بالأسلاك.', 'wires');
+  function open() {
+    const B = { comps: [{ id: 'B', t: 'bat', x: 300, y: 320 }, { id: 'L', t: 'bulb', x: 160, y: 100, name: 'مصباح الطاولة' }, { id: 'S', t: 'sw', x: 440, y: 150 }], wires: [] };
+    openSheet('💡 صِل دائرة المصباح', `<div class="nouri-say"><img src="nouri_wires.png" alt=""><div class="bubble">لصنع سلك: <b>المس طرفًا</b> (دائرة بيضاء) ثم <b>المس طرفًا آخر</b>. لحذف سلك المسه. اجعل الكهرباء تخرج من <b>+</b> وتمرّ في <b>المصباح</b> و<b>المفتاح</b> ثم تعود إلى <b>−</b>، ثم أغلق المفتاح.</div></div><div id="bd"></div><div class="fb" id="lfb"></div><div id="after"></div>`);
+    setHints(['تحتاج إلى 3 أسلاك: من + إلى المفتاح، ومن المفتاح إلى المصباح، ومن المصباح إلى −.', 'بعد أن تصل الأسلاك، المس المفتاح ليصبح «مغلقًا ✓».']);
+    let done = false;
+    board($('#bd'), B, R => {
+      const f = $('#lfb'); if (done) return;
+      if (R.short) { f.className = 'fb show bad'; f.textContent = '⚠️ وصلت طرفي البطارية مباشرة بسلك! هذه «دائرة قصر» تسخّن الأسلاك وهي خطر. المس هذا السلك لتحذفه.'; G.err++; return; }
+      const lit = (R.P.L || 0) > .5, sw = B.comps.find(c => c.id === 'S');
+      if (lit) { /* هل المفتاح في طريق الكهرباء؟ نجرّب فتحه */
+        sw.on = false; const R2 = solve(B); sw.on = true;
+        if ((R2.P.L || 0) > .5) { f.className = 'fb show bad'; f.textContent = 'أضاء المصباح، لكن المفتاح ليس في طريق الكهرباء، فلن نستطيع إطفاءه! أدخل المفتاح في الطريق.'; return; }
+        done = true; f.className = 'fb show good'; f.textContent = '✓ أضاء المصباح! الدائرة مغلقة، والمفتاح جزء منها.'; N.sfx.win();
+        mcq($('#after'), 'ماذا يحدث للمصباح إذا فتحنا المفتاح الآن؟', ['ينطفئ لأن طريق الكهرباء تنقطع', 'يضيء أكثر', 'تفرغ البطارية فورًا'], 0,
+          'جرّبه بنفسك: المس المفتاح فينطفئ المصباح. المفتاح يفتح الدائرة ويغلقها (ص123).', () => setTimeout(next, 900));
+      } else if (B.wires.length >= 3) { f.className = 'fb show bad'; f.textContent = sw.on ? 'المصباح لم يضئ بعد. تتبّع الطريق بإصبعك: هل تعود الكهرباء إلى − البطارية؟' : 'هل المفتاح مغلق؟ المسه ليصبح «مغلقًا ✓».'; }
+      else f.className = 'fb';
+    });
+  }
+}
+/* ---------- المجلس (3): مفتاح ضوء السقف ---------- */
+function switchTask() {
+  const s = { u: .497, v: .19, ic: '🔆', lb: 'ضوء السقف', name: 'ضوء السقف', tap: open };
+  setSpots([s]); setHints(['ارفع نظرك إلى السقف 👆 وابحث عن الضوء الدائري.'], s);
+  say('<b>المهمة 3: الدوائر في جدران بيتك.</b> ارفع نظرك إلى <b>ضوء السقف 🔆</b> والمسه.', 'point');
+  function open() {
+    openSheet('🔆 أين الدوائر في بيتي؟', `<p>ضوء السقف جزء من <b>دائرة كهربائية مخفية في جدران البيت</b>، وفيها <b>مفتاح</b> على الجدار مثل المفتاح الذي استعملته في المهمة السابقة (ص123).</p><div id="q"></div>`);
+    mcq($('#q'), 'عندما تطفئ ضوء السقف بالمفتاح، ماذا يحدث للدائرة؟', ['تُفتح الدائرة فلا يسري التيار', 'تمتلئ الدائرة بالضوء', 'ينكسر المصباح'], 0,
+      'عندما تطفئ الضوء فأنت <b>تقطع طريق التيار</b>: الدائرة مفتوحة. وعندما تشعله تُغلق الدائرة.', () => next());
+  }
+}
+/* ---------- المطبخ (1): اكتشف الأخطار ---------- */
+function hazardTask() {
+  const H = [
+    { u: .527, v: .61, name: 'الإبريق بجانب المغسلة', h: 1, q: 'الإبريق الكهربائي بجانب ماء المغسلة. ماذا نفعل؟', o: ['نبعده عن الماء ونجفّف أيدينا قبل لمسه', 'نستعمله ويدنا مبلّلة', 'نصبّ الماء عليه ليبرد'], a: 0, fb: 'الماء يسمح للكهرباء بالمرور، فاجتماع الماء والكهرباء خطر. لا نلمس الأجهزة الكهربائية ويدنا مبلّلة (ص125).' },
+    { u: .653, v: .64, name: 'المشترك المزدحم', h: 1, q: 'مشترك كهربائي فيه قوابس كثيرة جدًا. ماذا نفعل؟', o: ['نفصل الأجهزة غير المستعملة ونوزّعها على مقابس أخرى', 'نضيف جهازًا آخر', 'نغطيه بقطعة قماش'], a: 0, fb: 'كثرة الأجهزة على مشترك واحد تسخّنه وقد تسبب حريقًا.' },
+    { u: .57, v: .605, name: 'المحمصة', h: 1, q: 'الخبز علق في المحمصة وهي تعمل. كيف نخرجه؟', o: ['نفصل المحمصة من المقبس ثم نخرجه بملقط خشبي', 'نخرجه بشوكة معدنية والمحمصة تعمل', 'نهزّ المحمصة بقوة'], a: 0, fb: 'الشوكة من المعدن، والمعدن <b>موصل</b> للكهرباء فقد يصعقنا. الخشب <b>عازل</b>.' },
+    { u: .95, v: .60, name: 'الثلاجة', h: 0, fb: 'الثلاجة موصولة بمقبسها بطريقة آمنة ✓. ليست خطرًا.' },
+    { u: .72, v: .655, name: 'الدلّة', h: 0, fb: 'دلّة القهوة لا تعمل بالكهرباء، فلا خطر كهربائي هنا ✓.' }
+  ];
+  let fixed = 0;
+  const upd = () => say(`<b>المهمة 1: مفتّش السلامة 🔍</b> في المطبخ <b>3 أخطار كهربائية</b>. المس الدوائر 🔍 واكتشفها وأصلحها. أصلحت <b>${fixed}</b> من 3.`, 'magnify');
+  setSpots(H.map(it => ({ ...it, ic: '🔍', cls: 'q', tap: s => {
+    if (!s.h) { s.off = 1; mark(s, 'no', '👍', it.name); say(it.fb + ' تابع البحث.', 'thumbs'); return; }
+    openSheet('⚠️ ' + it.name, `<div id="q"></div>`);
+    mcq($('#q'), it.q, it.o, it.a, it.fb, () => { closeSheet(); fixed++; s.off = 1; mark(s, 'ok', '✅', it.name + ' ✓'); upd(); if (fixed === 3) setTimeout(next, 1200); });
+  } })));
+  upd();
+  setHints(['ابحث قرب الماء، وقرب المقابس المزدحمة، وعند الأجهزة التي تسخن.', 'أحد الأخطار بجانب المغسلة 💧.'], () => spots.find(s => s.h && !s.off));
+}
+/* ---------- المطبخ (2): صمّم سلكًا آمنًا (موصل وعازل) ---------- */
+function cableTask() {
+  const s = { u: .605, v: .585, ic: '🧩', lb: 'سلك الخلّاط تالف', name: 'الخلاط', tap: open };
+  setSpots([s]); setHints(['المس الخلاط 🧩 بجانب المحمصة.'], s);
+  say('<b>المهمة 2: المهندس المصمّم.</b> سلك الخلاط تمزّق! المس <b>الخلاط 🧩</b> وصمّم له سلكًا جديدًا آمنًا.', 'wires');
+  function open() {
+    const core = [['copper', 'نحاس', 'm_copper.png', 1], ['plastic', 'بلاستيك', 'm_ruler.png', 0], ['glass', 'زجاج', 'm_glass.png', 0]];
+    const cover = [['foil', 'ألومنيوم', 'm_foil.png', 1], ['rubber', 'مطاط', 'm_eraser.png', 0], ['cap', 'بلاستيك', 'm_cap.png', 0]];
+    let cs = null, vs = null;
+    const tiles = (arr, k) => `<div class="mtiles">${arr.map(([id, n, img]) => `<button class="mt" type="button" data-k="${k}" data-id="${id}"><img src="${img}" alt="">${n}</button>`).join('')}</div>`;
+    openSheet('🧩 صمّم سلكًا آمنًا', `<div class="nouri-say"><img src="nouri_think.png" alt=""><div class="bubble">السلك له جزآن: <b>قلب</b> في الداخل تمرّ فيه الكهرباء، و<b>غطاء</b> من الخارج يحمي أيدينا. اختر مادة لكل جزء ثم اختبر.</div></div>
+      <b>1. قلب السلك (من الداخل):</b>${tiles(core, 'c')}<b>2. غطاء السلك (من الخارج):</b>${tiles(cover, 'v')}
+      <div class="row" style="justify-content:center"><button class="btn" id="test" type="button" disabled>⚡ اختبر السلك</button></div>
+      <svg id="cable" viewBox="0 0 600 150" style="width:100%;margin-top:10px"></svg><div class="fb" id="cfb"></div><div id="after"></div>`);
+    setHints(['القلب يجب أن يسمح للكهرباء بالمرور: مادة <b>موصلة</b>.', 'الغطاء يجب ألا يسمح للكهرباء بالمرور: مادة <b>عازلة</b> تحمي يدك.']);
+    const draw = (on, safe) => { const cc = { copper: '#c87533', plastic: '#7fb3ff', glass: '#cfe8f0' }[cs] || '#ddd', vc = { foil: '#c0c6ce', rubber: '#f08aa0', cap: '#3aa0ff' }[vs] || '#eee';
+      $('#cable').innerHTML = `<rect x="70" y="58" width="380" height="34" rx="17" fill="${vc}"/><rect x="70" y="68" width="380" height="14" rx="7" fill="${cc}"/>
+        <circle cx="520" cy="75" r="${on ? 34 : 26}" fill="${on ? '#ffe27a' : '#eef2f7'}" stroke="#9aa4b2" stroke-width="3"/><text x="520" y="84" text-anchor="middle" font-size="26">${on ? '💡' : '⚫'}</text>
+        <rect x="6" y="56" width="56" height="38" rx="8" fill="#222c3c"/><text x="34" y="82" text-anchor="middle" font-size="18" fill="#fff">🔋</text>
+        <text x="260" y="40" text-anchor="middle" font-size="30">${safe === undefined ? '' : (safe ? '✋😊' : '✋⚡😣')}</text>`; };
+    draw();
+    $('#sc').querySelectorAll('.mt').forEach(b => b.onclick = () => { const k = b.dataset.k; $('#sc').querySelectorAll(`.mt[data-k="${k}"]`).forEach(x => x.classList.remove('sel')); b.classList.add('sel');
+      if (k === 'c') cs = b.dataset.id; else vs = b.dataset.id; N.sfx.tap(); draw(); $('#test').disabled = !(cs && vs); });
+    $('#test').onclick = () => { const on = cs === 'copper', safe = vs !== 'foil'; draw(on, safe); const f = $('#cfb');
+      if (on && safe) { f.className = 'fb show good'; f.innerHTML = '✓ ممتاز! <b>النحاس موصل</b> فأضاء المصباح، و<b>الغطاء عازل</b> فيدك في أمان. هكذا تُصنع أسلاك بيتك (ص124).'; N.sfx.win();
+        $('#test').disabled = true; setTimeout(() => mcq($('#after'), 'لماذا نغطي أسلاك الكهرباء بالمطاط أو البلاستيك؟', ['لأنهما عازلان يحمياننا من الكهرباء', 'لأنهما موصلان يزيدان الكهرباء', 'لأنهما يجعلان السلك ثقيلًا'], 0, 'المطاط والبلاستيك مواد <b>عازلة</b> لا تسمح للتيار بالمرور، فتحمينا.', () => next()), 600); }
+      else { G.err++; N.sfx.no(); f.className = 'fb show bad';
+        f.innerHTML = !on ? `✗ المصباح لم يضئ! <b>${core.find(c => c[0] === cs)[1]}</b> مادة عازلة لا تسمح للتيار بالمرور. اختر قلبًا <b>موصلًا</b>.` : `✗ خطر! الغطاء من <b>الألومنيوم</b>، وهو معدن موصل، فقد تمرّ الكهرباء إلى يدك. اختر غطاءً <b>عازلًا</b>.`; } };
+  }
+}
+/* ---------- غرفة الدراسة (1): مصباحان ببطارية واحدة بطريقتين ---------- */
+function twoBulbs() {
+  const s = { u: .494, v: .70, ic: '🔋', lb: 'حقيبة التجارب', name: 'حقيبة التجارب العلمية', tap: open };
+  setSpots([s]); setHints(['انظر إلى المكتب الأبيض: عليه بطارية ومصباحان وأسلاك. المس 🔋.'], s);
+  say('<b>المهمة 1: تحدّي المهندس الكبير!</b> على المكتب حقيبة تجارب. هل تستطيع أن تضيء <b>مصباحين ببطارية واحدة</b>؟ وبأكثر من طريقة؟ (أستكشف أكثر ص119)', 'battery');
+  function open() {
+    const B = { comps: [{ id: 'B', t: 'bat', x: 300, y: 320 }, { id: 'L1', t: 'bulb', x: 420, y: 95, name: 'المصباح أ' }, { id: 'L2', t: 'bulb', x: 180, y: 95, name: 'المصباح ب' }], wires: [] };
+    const found = new Set();
+    openSheet('🔋 مصباحان وبطارية واحدة', `<div class="nouri-say"><img src="nouri_battery.png" alt=""><div class="bubble">صِل الأسلاك (المس طرفًا ثم طرفًا آخر) حتى يضيء <b>المصباحان معًا</b>. ثم امسح الأسلاك وابحث عن <b>طريقة ثانية</b>. لاحظ: هل يضيئان بالقوة نفسها في الطريقتين؟</div></div>
+      <div id="bd"></div><div class="row" style="justify-content:space-between;margin-top:8px"><span class="tag" id="cnt">الطرائق: 0 من 2</span><button class="btn ghost" id="clr" type="button" style="min-height:42px">🧹 امسح الأسلاك</button></div><div class="fb" id="tfb"></div>`);
+    setHints(['الطريقة الأولى: طريق واحدة: + ← المصباح أ ← المصباح ب ← −.', 'الطريقة الثانية: لكل مصباح طريقه: صِل طرفي كل مصباح بـ + وبـ − مباشرة.']);
+    let upd;
+    const onR = R => { const f = $('#tfb');
+      if (R.short) { f.className = 'fb show bad'; f.textContent = '⚠️ دائرة قصر! سلك يصل + بـ − مباشرة دون مصباح. احذفه بلمسه.'; return; }
+      const a = R.P.L1 || 0, b = R.P.L2 || 0;
+      if (a > .5 && b > .5) { const kind = a < PSINGLE * .5 ? 's' : 'p';
+        if (!found.has(kind)) { found.add(kind); N.sfx.win(); }
+        f.className = 'fb show good';
+        f.innerHTML = kind === 's' ? '✓ أضاء المصباحان! هنا للكهرباء <b>طريق واحدة</b> تمرّ في المصباح أ ثم ب. لاحظ أن ضوءهما <b>خافت</b>. 🧹 امسح الأسلاك وجرّب طريقة أخرى.'
+          : '✓ أضاء المصباحان بقوة! هنا <b>لكل مصباح طريقه</b> من البطارية وإليها، فضوءهما <b>قوي</b>.' + (found.size < 2 ? ' 🧹 امسح الأسلاك وجرّب الطريقة الأخرى.' : '');
+        $('#cnt').textContent = 'الطرائق: ' + found.size + ' من 2';
+        if (found.size === 2 && !B.done) { B.done = 1; setTimeout(next, 2600); } }
+      else if (a > .5 || b > .5) { f.className = 'fb show bad'; f.textContent = 'أضاء مصباح واحد. كيف تجعل الكهرباء تمرّ في المصباح الآخر أيضًا؟'; }
+      else f.className = 'fb'; };
+    upd = board($('#bd'), B, onR);
+    $('#clr').onclick = () => { B.wires.length = 0; B.sel = null; upd(); };
+  }
+}
+/* ---------- غرفة الدراسة (2): انزع مصباحًا ولاحظ ---------- */
+function removeTask() {
+  const s = { u: .494, v: .70, ic: '🔬', lb: 'تجربة أخيرة', name: 'حقيبة التجارب', tap: open };
+  setSpots([s]); setHints([], s);
+  say('<b>المهمة 2: تجربة المهندس الأخيرة.</b> المس 🔬 على المكتب، وانزع مصباحًا من كل طريقة، ولاحظ ماذا يحدث للمصباح الآخر.', 'magnify');
+  function open() {
+    const S = { fixed: true, comps: [{ id: 'B', t: 'bat', x: 300, y: 320 }, { id: 'L1', t: 'bulb', x: 420, y: 95, name: 'المصباح أ' }, { id: 'L2', t: 'bulb', x: 180, y: 95, name: 'المصباح ب' }], wires: [['B.p', 'L1.b'], ['L1.a', 'L2.b'], ['L2.a', 'B.n']] };
+    const P = { fixed: true, comps: JSON.parse(JSON.stringify(S.comps)), wires: [['B.p', 'L1.b'], ['L1.a', 'B.n'], ['B.p', 'L2.b'], ['L2.a', 'B.n']] };
+    openSheet('🔬 انزع مصباحًا ولاحظ', `<div class="grid2"><div><b>الطريقة 1: طريق واحدة</b><div id="s1"></div><button class="btn ghost" id="r1" type="button" style="width:100%">انزع المصباح أ</button></div>
+      <div><b>الطريقة 2: لكل مصباح طريقه</b><div id="s2"></div><button class="btn ghost" id="r2" type="button" style="width:100%">انزع المصباح أ</button></div></div><div id="after"></div>`);
+    setHints(['المس الزرين «انزع المصباح أ»، وانظر إلى المصباح ب في كل طريقة.']);
+    const u1 = board($('#s1'), S), u2 = board($('#s2'), P); let n = 0;
+    const tgl = (B, u, btn) => { const c = B.comps.find(c => c.id === 'L1'); c.out = !c.out; btn.textContent = c.out ? 'أرجِع المصباح أ' : 'انزع المصباح أ'; u(); N.sfx.tap();
+      if (!B.tried) { B.tried = 1; n++; } if (n === 2 && !$('#after').innerHTML) mcq($('#after'), 'في أي طريقة بقي المصباح ب مضيئًا بعد نزع المصباح أ؟', ['الطريقة 2: لكل مصباح طريقه', 'الطريقة 1: طريق واحدة', 'انطفأ في الطريقتين'], 0,
+        'في الطريقة 2 لكل مصباح طريق خاصة، فإذا نُزع أحدهما بقيت طريق الآخر كاملة. لهذا تُوصَل مصابيح بيتك بحيث لكل مصباح طريقه: إذا تعطّل مصباح بقيت المصابيح الأخرى مضيئة! 🏠', () => next()); };
+    $('#r1').onclick = () => tgl(S, u1, $('#r1')); $('#r2').onclick = () => tgl(P, u2, $('#r2'));
+  }
+}
+/* ---------- الختام: الشهادة وتحدّي الخبراء ---------- */
+function finale() {
+  G.done = 1; save(); drawRooms(); setSpots([]); setHints([]);
+  say('🏆 أنهيت الغرف الأربع! أنت الآن <b>مهندس البيت الآمن</b>. استلم شهادتك ثم حلّ «تحدّي الخبراء».', 'celebrate'); N.sfx.win();
+  openSheet('🏆 شهادة مهندس البيت الآمن', `<div class="cert"><img src="nouri_celebrate.png" alt="" style="height:140px;margin:0 auto"><h2>مهندس البيت الآمن</h2>
+    <p>تشهد هذه البطاقة أن المهندس/ـة <input id="nm" value="${N.esc(G.name || '')}" placeholder="اكتب اسمك" style="font:inherit;font-weight:800;border:0;border-bottom:2px dashed #b07a00;background:none;text-align:center;width:180px">
+    فحص كهرباء البيت البحريني في الغرف الأربع، وجمع <b>${G.stars}</b> نجمة ⭐.</p>
+    <div class="row" style="justify-content:center"><span class="badge">🏡 مكتشف</span><span class="badge">🛋️ فنّي</span><span class="badge">🍳 مفتّش سلامة</span><span class="badge">📚 مهندس</span></div></div>
+    <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="goq" type="button">تحدّي الخبراء (5 أسئلة) ▶</button></div>`, { noClose: true });
+  $('#nm').oninput = e => { G.name = e.target.value; save(); };
+  $('#goq').onclick = () => { $('#sc').innerHTML = '<div id="q"></div>';
+    N.quizRunner($('#q'), N.quiz.high, { label: 'تحدّي الخبراء', done: sc => { const pass = sc >= 4; N.store.set('quiz_high', { score: sc, pass, stars: G.stars });
+      $('#sc').innerHTML = `<div style="text-align:center"><img src="${pass ? 'nouri_celebrate' : 'nouri_think'}.png" alt="" style="height:160px;margin:0 auto"><h2 style="font-size:34px">${sc} من 5</h2>
+        ${pass ? '<span class="badge">🏅 شارة الخبير</span><p>أحسنت يا خبير! ارجع الآن إلى الكتاب 📘 وانتقل إلى «غرفة طوارئ المنامة».</p><a class="btn" href="lab.html">إلى غرفة طوارئ المنامة ←</a>'
+          : '<p>اقتربت! راجع ما تعلّمته في الغرف ثم أعد المحاولة.</p><button class="btn" type="button" id="again">أعد التحدّي</button>'}
+        <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" type="button" id="tour">↩ تجوّل في البيت</button><a class="btn ghost" href="index.html">الصفحة الرئيسية</a></div></div>`;
+      pass ? N.sfx.win() : N.sfx.no();
+      const ag = $('#again'); if (ag) ag.onclick = () => $('#goq') || finale();
+      $('#tour').onclick = () => { closeSheet(); say('تجوّل في غرف البيت من الشريط أعلى الشاشة. ارجع إلى الكتاب 📘 عندما تنتهي.', 'thumbs'); };
+    } }); };
+}
+
+/* ============ القائمة والبداية ============ */
+$('#menu').onclick = () => openSheet('☰ القائمة', `<div class="grid2">
+  <button class="btn ghost" type="button" id="m1">↻ ابدأ اللعبة من جديد</button>
+  <a class="btn ghost" href="index.html">الصفحة الرئيسية</a>
+  <a class="btn ghost" href="kit.html">صندوق العُدّة (المسار 1)</a><a class="btn ghost" href="https://asblr.com/druJHTx">محطة التيار (المسار 2)</a></div>
+  <p class="small" style="margin-top:10px">⭐ نجومك: ${G.stars} — الغرفة الحالية: ${ROOMS[G.room].name}</p>`);
+document.addEventListener('click', e => { if (e.target.id === 'm1') { if (confirmReset()) { Object.assign(G, { room: 0, task: 0, stars: 0, max: 0, hints: 0, err: 0, done: 0 }); save(); $('#stars').textContent = '⭐ 0'; goRoom(0); } } });
+function confirmReset() { return true; }
+$('#stars').textContent = '⭐ ' + G.stars;
+if (G.room || G.task || G.max) $('#resume').hidden = false;
+loadTex(ROOMS[G.room].pano).then(t => { mat.map = t; mat.needsUpdate = true; lon = ROOMS[G.room].start * 360; });
+drawRooms();
+function begin(resume) {
+  $('#intro').classList.remove('show'); $('#dock').hidden = false;
+  try { speechSynthesis.getVoices(); } catch (e) { }
+  if (!resume) Object.assign(G, { room: 0, task: 0, stars: 0, max: 0, hints: 0, err: 0, done: 0 });
+  $('#stars').textContent = '⭐ ' + G.stars; save();
+  goRoom(G.room, 'keep');
+}
+$('#start').onclick = () => begin(false);
+$('#resume').onclick = () => begin(true);
+window._spots = () => spots; window._G = G; window._goRoom = goRoom; window._lookAt = lookAt; window._next = next;
 </script>
 </body>
 </html>

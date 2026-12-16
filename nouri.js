@@ -71,7 +71,7 @@
   N.sorter = function (el, items, bins, done) {
     var sel = null, left = items.length;
     el.innerHTML = '<div class="sort-items">' + items.map(function (it, k) {
-      return '<button class="sitem" type="button" data-k="' + k + '"><img src="' + N.img(it.img) + '" alt=""><span>' + N.esc(it.name) + '</span></button>';
+      return '<button class="sitem" type="button" data-k="' + k + '"><img src="' + N.img(it.img) + '" alt="" /><span>' + N.esc(it.name) + '</span></button>';
     }).join('') + '</div><div class="sort-bins">' + bins.map(function (b) {
       return '<button class="sbin" type="button" data-id="' + b.id + '" style="--bc:' + (b.color || '#14a7b8') + '"><b>' + N.esc(b.name) + '</b><div class="got"></div></button>';
     }).join('') + '</div><div class="fb" id="sfb"></div>';
@@ -105,15 +105,15 @@
     opts = opts || {}; var i = 0, score = 0, answers = [];
     function render() {
       var q = qs[i];
-      var media = q.img ? '<img class="qimg" src="' + N.img(q.img) + '" alt="">' : (q.svg && typeof q.svg === 'string' ? N.svg(q.svg) : '');
+      var media = q.img ? '<img class="qimg" src="' + N.img(q.img) + '" alt="" />' : (q.svg && typeof q.svg === 'string' ? N.svg(q.svg) : '');
       el.innerHTML = '<div class="row" style="justify-content:space-between"><span class="tag">' + (opts.label || 'سؤال') + ' ' + (i + 1) + ' من ' + qs.length + '</span>' +
         (q.lv ? '<span class="tag">' + '★'.repeat(q.lv) + ' ' + (N.levels ? N.levels[q.lv] : '') + '</span>' : '') + '</div>' +
         '<div class="prog" style="margin:10px 0"><i style="width:' + (i / qs.length * 100) + '%"></i></div>' +
         '<h2 style="font-size:26px;margin-top:8px">' + N.esc(q.q) + ' <button class="speak" type="button" id="say">🔊 اسمع</button></h2>' + media +
         '<div class="opts">' + q.o.map(function (o, k) {
-          var im = q.oi && q.oi[k] ? '<img src="' + N.img(q.oi[k]) + '" alt="">' : (Array.isArray(q.svg) ? N.svg(q.svg[k]) : '');
+          var im = q.oi && q.oi[k] ? '<img src="' + N.img(q.oi[k]) + '" alt="" />' : (Array.isArray(q.svg) ? N.svg(q.svg[k]) : '');
           return '<button class="opt" type="button" data-k="' + k + '">' + im + '<span>' + N.esc(o) + '</span></button>';
-        }).join('') + '</div><div class="fb" id="fb"></div>' + (opts.diag ? '' : '<div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" id="next" type="button" disabled>التالي ←</button></div>');
+        }).join('') + '</div><div class="fb" id="fb"></div>' + (opts.diag ? '' : '<div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" id="next" type="button" disabled="disabled">التالي ←</button></div>');
       el.querySelector('#say').onclick = function () { N.speak(q.q + '. ' + q.o.join('، أو ')); };
       el.querySelectorAll('.opt').forEach(function (b) {
         b.onclick = function () {
