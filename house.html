@@ -602,23 +602,16 @@ function removeTask() {
 /* ---------- الختام: الشهادة وتحدّي الخبراء ---------- */
 function finale() {
   G.done = 1; save(); drawRooms(); setSpots([]); setHints([]);
-  say('🏆 أنهيت الغرف الأربع! أنت الآن <b>مهندس البيت الآمن</b>. استلم شهادتك ثم حلّ «تحدّي الخبراء».', 'celebrate'); N.sfx.win();
+  say('🏆 أنهيت الغرف الأربع! أنت الآن <b>مهندس البيت الآمن</b>. استلم شهادتك، ثم ارجع إلى الكتاب 📘.', 'celebrate'); N.sfx.win();
   openSheet('🏆 شهادة مهندس البيت الآمن', `<div class="cert"><img src="nouri_celebrate.png" alt="" style="height:140px;margin:0 auto"><h2>مهندس البيت الآمن</h2>
     <p>تشهد هذه البطاقة أن المهندس/ـة <input id="nm" value="${N.esc(G.name || '')}" placeholder="اكتب اسمك" style="font:inherit;font-weight:800;border:0;border-bottom:2px dashed #b07a00;background:none;text-align:center;width:180px">
     فحص كهرباء البيت البحريني في الغرف الأربع، وجمع <b>${G.stars}</b> نجمة ⭐.</p>
     <div class="row" style="justify-content:center"><span class="badge">🏡 مكتشف</span><span class="badge">🛋️ فنّي</span><span class="badge">🍳 مفتّش سلامة</span><span class="badge">📚 مهندس</span></div></div>
-    <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="goq" type="button">تحدّي الخبراء (5 أسئلة) ▶</button></div>`, { noClose: true });
+    <div class="card" style="background:#fff7e0;box-shadow:none;font-size:19px;font-weight:700;margin-top:14px;text-align:center">📘 ارجع الآن إلى <b>الكتاب</b>، وحلّ «<b>اختبار المسار</b>»، ثم تابع من الكتاب إلى <b>الهدف الرئيسي</b>.</div>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost" id="tour" type="button">↩ تجوّل في البيت</button></div>`, { noClose: true });
+  N.store.set('path_high_done', { stars: G.stars });
   $('#nm').oninput = e => { G.name = e.target.value; save(); };
-  $('#goq').onclick = () => { $('#sc').innerHTML = '<div id="q"></div>';
-    N.quizRunner($('#q'), N.quiz.high, { label: 'تحدّي الخبراء', done: sc => { const pass = sc >= 4; N.store.set('quiz_high', { score: sc, pass, stars: G.stars });
-      $('#sc').innerHTML = `<div style="text-align:center"><img src="${pass ? 'nouri_celebrate' : 'nouri_think'}.png" alt="" style="height:160px;margin:0 auto"><h2 style="font-size:34px">${sc} من 5</h2>
-        ${pass ? '<span class="badge">🏅 شارة الخبير</span><p>أحسنت يا خبير! ارجع الآن إلى الكتاب 📘 وانتقل إلى «غرفة طوارئ المنامة».</p><a class="btn" href="lab.html">إلى غرفة طوارئ المنامة ←</a>'
-          : '<p>اقتربت! راجع ما تعلّمته في الغرف ثم أعد المحاولة.</p><button class="btn" type="button" id="again">أعد التحدّي</button>'}
-        <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" type="button" id="tour">↩ تجوّل في البيت</button><a class="btn ghost" href="index.html">الصفحة الرئيسية</a></div></div>`;
-      pass ? N.sfx.win() : N.sfx.no();
-      const ag = $('#again'); if (ag) ag.onclick = () => $('#goq') || finale();
-      $('#tour').onclick = () => { closeSheet(); say('تجوّل في غرف البيت من الشريط أعلى الشاشة. ارجع إلى الكتاب 📘 عندما تنتهي.', 'thumbs'); };
-    } }); };
+  $('#tour').onclick = () => { closeSheet(); say('تجوّل في غرف البيت من الشريط أعلى الشاشة. ثم ارجع إلى الكتاب 📘 وحلّ «اختبار المسار».', 'thumbs'); };
 }
 
 /* ============ القائمة والبداية ============ */
