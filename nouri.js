@@ -3,17 +3,41 @@
   var IMG = (window.NOURI_IMG || '');
   N.img = function (f) { return IMG + f; };
 
-  /* قراءة النص بصوت الجهاز (مهم لتلميذ الصف الثالث) */
-  N.speak = function (text) {
+  /* صوت نوري: مقاطع مسجّلة (Gemini TTS من Google AI Studio)، وصوت الجهاز احتياطًا لما لا مقطع له */
+  var VBASE = (window.NOURI_VOICE || 'audio/'), vq = [], vcur = null, vtok = 0;
+  function vkey(s) { return s.replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[^\u0621-\u064A0-9A-Za-z ]/g, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, ''); }
+  function vsplit(t) {
+    t = String(t).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    var out = [], re = /[.!؟?…]+(\s+|$)/g, last = 0, m;
+    while ((m = re.exec(t))) { out.push(t.slice(last, m.index + m[0].length)); last = m.index + m[0].length; if (!m[0].length) re.lastIndex++; }
+    if (last < t.length) out.push(t.slice(last));
+    return out.map(function (s) { return s.trim(); }).filter(function (s) { return /[\u0621-\u064A]/.test(s); });
+  }
+  function ttsSay(text, done) {
     try {
-      if (!('speechSynthesis' in window)) return;
-      speechSynthesis.cancel();
+      if (!('speechSynthesis' in window)) return done();
       var u = new SpeechSynthesisUtterance(text.replace(/[()«»]/g, ''));
       u.lang = 'ar-SA'; u.rate = 0.9;
       var vs = speechSynthesis.getVoices().filter(function (v) { return /^ar/i.test(v.lang); });
       if (vs.length) u.voice = vs[0];
-      speechSynthesis.speak(u);
-    } catch (e) { }
+      u.onend = done; u.onerror = done; speechSynthesis.speak(u);
+    } catch (e) { done(); }
+  }
+  function vnext(tok) {
+    if (tok !== vtok || !vq.length) return;
+    var s = vq.shift(), V = N.VOICE || {}, f = V[vkey(s)], go = function () { vnext(tok); };
+    if (f) {
+      try { vcur = new Audio(VBASE + f); vcur.onended = go; vcur.onerror = function () { ttsSay(s, go); }; var p = vcur.play(); if (p && p.catch) p.catch(function () { ttsSay(s, go); }); }
+      catch (e) { ttsSay(s, go); }
+    } else ttsSay(s, go);
+  }
+  N.speak = function (text) {
+    vtok++; vq = [];
+    try { if (vcur) { vcur.pause(); vcur = null; } } catch (e) { }
+    try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) { }
+    var V = N.VOICE || {}, whole = vkey(String(text).replace(/<[^>]+>/g, ' '));
+    vq = V[whole] ? [String(text)] : vsplit(text);
+    vnext(vtok);
   };
 
   /* مؤثرات صوتية مولدة برمجيًا (لا تحتاج ملفات) */

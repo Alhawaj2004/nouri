@@ -45,7 +45,7 @@ body{background:linear-gradient(180deg,#0b1d3f,#050c1c 75%)}
   <div id="out" hidden></div>
   <div class="card teacher noprint"><b>دور المعلم (التقويم الختامي للهدف):</b> يوضّح معيار النجاح (7 من 8 خلال 10 دقائق)، ولا يقدّم تلميحات أثناء التقييم. بعد انتهاء الوقت يجمع النتائج من «نسخ النتيجة للمعلم»، ويصنّف التلاميذ: متقن (8/8)، متمكن (7/8)، يحتاج إلى دعم (6 فأقل). يعيد التلميذ الذي يحتاج إلى دعم إلى «صندوق عُدّة نوري» مع تجربة عملية بمواد حقيقية.</div>
 </div>
-<script src="data.js"></script>
+<script>window.NOURI_VOICE='voice/';</script><script src="voice.js"></script><script src="data.js"></script>
 <script src="nouri.js"></script>
 <script>
 const N = window.NOURI, $ = s => document.querySelector(s);
@@ -95,7 +95,7 @@ function finish(timeout) {
     <p>أعاد أضواء المنامة وميّز بين المواد الموصلة والعازلة بدرجة <b>${score} من 8</b> — <b>${rate}</b></p>
     <p class="small">${new Date().toLocaleDateString('ar-BH-u-nu-latn')}</p></div>` : ''}
   <div class="card noprint"><div class="row" style="justify-content:center;flex-wrap:wrap">
-    ${pass ? '<button class="btn" type="button" onclick="print()">🖨️ اطبع شهادتي</button>' : '<a class="btn" href="kit.html">صندوق العُدّة</a><a class="btn ghost" href="lab.html">أعد غرفة الطوارئ</a>'}
+    ${pass ? '<button class="btn" type="button" onclick="print()">🖨️ اطبع شهادتي</button>' : '<a class="btn" href="kit.html">صندوق العُدّة</a><a class="btn ghost" href="https://asblr.com/le325RI">أعد غرفة الطوارئ</a>'}
     <button class="btn dark" type="button" id="cp">📋 نسخ النتيجة للمعلم</button><a class="btn ghost" href="index.html">مركز نوري</a></div>
     <p class="small" id="rp" style="text-align:center">${report}</p></div>`;
   $('#cp').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(report); $('#cp').textContent = '✓ تم النسخ'; };
