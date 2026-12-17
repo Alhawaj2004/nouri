@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="nouri_wave.png">
+<title>اختبار المسار — نوري يعيد أضواء المنامة</title>
+<link rel="stylesheet" href="nouri.css">
+<style>
+body{background:linear-gradient(180deg,#1b1240,#0a1a33 60%)}
+.big{font-family:Taj;font-weight:800;font-size:64px;color:var(--night);line-height:1}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.tabs a{padding:8px 14px;border-radius:99px;background:#eef2f8;color:#1b1240;font-weight:700;text-decoration:none}
+.tabs a.on{color:#fff}
+</style>
+</head>
+<body>
+<div class="top"><img src="nouri_clipboard.png" alt=""><div class="t">اختبار المسار</div><span class="pill" id="pill"></span></div>
+<div class="wrap" id="app">
+  <section id="start" class="card">
+    <div class="tabs" id="tabs"></div>
+    <div class="nouri-say"><img src="nouri_wave.png" alt=""><div class="bubble" id="intro"></div></div>
+    <div class="row" style="margin:10px 0 6px"><span class="tag">5 أسئلة</span><span class="tag">النجاح 4 من 5</span></div>
+    <div class="row" style="margin-top:16px"><button class="btn" id="go" type="button">ابدأ الاختبار ←</button></div>
+  </section>
+  <section id="quiz" class="card" hidden></section>
+  <section id="result" hidden></section>
+</div>
+<script>window.NOURI_VOICE='voice/';</script><script src="voice.js"></script><script src="data.js"></script>
+<script src="nouri.js"></script>
+<script>
+{
+  const N = window.NOURI;
+  const $ = s => document.querySelector(s);
+  const NAMES = { low: 'المسار الأول: صندوق عُدّة نوري', mid: 'المسار الثاني: محطة التيار', high: 'المسار الثالث: بيت السلامة 360' };
+  const COL = {}; ['low', 'mid', 'high'].forEach(k => COL[k] = (N.paths && N.paths[k] && N.paths[k].color) || '#1f6fd1');
+  let key = (new URLSearchParams(location.search).get('p') || 'low');
+  if (!N.quiz[key]) key = 'low';
+  $('#pill').textContent = NAMES[key];
+  $('#tabs').innerHTML = Object.keys(NAMES).map(k => `<a href="?p=${k}" class="${k === key ? 'on' : ''}" style="${k === key ? 'background:' + COL[k] : ''}">${NAMES[k]}</a>`).join('');
+  $('#intro').textContent = 'أنهيت نشاط ' + NAMES[key] + '. أجب عن 5 أسئلة، وتحتاج إلى 4 إجابات صحيحة لتنتقل إلى غرفة طوارئ المنامة.';
+  $('#go').onclick = () => {
+    $('#start').hidden = true; $('#quiz').hidden = false;
+    N.quizRunner($('#quiz'), N.quiz[key], { label: 'سؤال', done: finish });
+  };
+  function finish(s) {
+    const pass = s >= 4;
+    N.store.set('quiz_' + key, { score: s, pass: pass });
+    $('#quiz').hidden = true; $('#result').hidden = false;
+    $('#result').innerHTML = `
+      <div class="card pop" style="text-align:center">
+        <img src="${pass ? 'nouri_celebrate.png' : 'nouri_think.png'}" alt="" style="height:150px">
+        <div class="big">${s}<span style="font-size:28px"> من 5</span></div>
+        <p>${pass ? 'أحسنت! اجتزت المسار. ارجع إلى الكتاب وانتقل إلى غرفة طوارئ المنامة.' : 'تحتاج إلى 4 إجابات صحيحة. راجع أنشطة المسار ثم أعد المحاولة.'}</p>
+        <div class="row" style="justify-content:center;margin-top:12px">
+          ${pass ? '' : `<a class="btn" href="?p=${key}">↻ أعد الاختبار</a>`}
+          <a class="btn ghost" href="index.html">مركز الأنشطة</a>
+        </div>
+      </div>`;
+    pass ? N.sfx.win() : N.sfx.no();
+  }
+}
+</script>
+</body>
+</html>

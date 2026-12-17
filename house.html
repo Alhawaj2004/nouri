@@ -608,7 +608,7 @@ function finale() {
     فحص كهرباء البيت البحريني في الغرف الأربع، وجمع <b>${G.stars}</b> نجمة ⭐.</p>
     <div class="row" style="justify-content:center"><span class="badge">🏡 مكتشف</span><span class="badge">🛋️ فنّي</span><span class="badge">🍳 مفتّش سلامة</span><span class="badge">📚 مهندس</span></div></div>
     <div class="card" style="background:#fff7e0;box-shadow:none;font-size:19px;font-weight:700;margin-top:14px;text-align:center">📘 ارجع الآن إلى <b>الكتاب</b>، وحلّ «<b>اختبار المسار</b>»، ثم تابع من الكتاب إلى <b>الهدف الرئيسي</b>.</div>
-    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost" id="tour" type="button">↩ تجوّل في البيت</button></div>`, { noClose: true });
+    <div class="row" style="justify-content:center;margin-top:10px"><a class="btn" href="quiz.html?p=high">✅ أو حلّ اختبار المسار من هنا</a> <button class="btn ghost" id="tour" type="button">↩ تجوّل في البيت</button></div>`, { noClose: true });
   N.store.set('path_high_done', { stars: G.stars });
   $('#nm').oninput = e => { G.name = e.target.value; save(); };
   $('#tour').onclick = () => { closeSheet(); say('تجوّل في غرف البيت من الشريط أعلى الشاشة. ثم ارجع إلى الكتاب 📘 وحلّ «اختبار المسار».', 'thumbs'); };
